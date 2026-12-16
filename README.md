@@ -2,7 +2,7 @@
 
 给 AI Agent 用的嘉立创 EDA 专业版设计 Skill，把原理图、电气审核、PCB 布局布线、GND 铺铜、器件值丝印和交付检查放进同一套流程。
 
-**当前版本：1.0.3** · **MIT License**
+**当前版本：1.1.0** · **MIT License**
 
 ## 先看效果
 
@@ -40,11 +40,17 @@ GIF 是静音、5 倍速预览。视频前段依据工程数据制作流程动�
 
 ## 依赖与运行方式
 
-- 使用支持 `SKILL.md` 的 AI Agent。
-- 在线读写工程需要嘉立创 EDA 专业版、[easyeda-api](https://github.com/easyeda/easyeda-api-skill) 和 [run-api-gateway 插件](https://jlcext.com/item/oshwhub-official/run-api-gateway)。按依赖说明连接桥接服务，并确认当前工程和文档。
-- 附带的丝印清单脚本使用 Python 3 标准库，无需安装第三方 Python 包。建议使用 Python 3.10 或更高版本。
+- 在线读写走[嘉立创 EDA 专业版官方 CLI](https://prodocs.easyeda.com/cn/api/guide/cli.html)，桌面版须为 **4.1.70+**。国内版 lceda-pro，国际版 easyeda-pro。不需要第三方扩展、网关或 WebSocket 服务。
+- Python 3.10+。若 CLI 不在 PATH，用 --cli 指向官方可执行文件；脚本须在运行目标 EDA 的电脑上执行。
+- 没有 CLI 或会话、工程不匹配时，在线操作直接失败；仍可做离线审查和丝印清单。没有内置自动布线求解器。
 
-本 Skill 提供设计流程和检查规则，实际 EDA 操作由 `easyeda-api` 执行。没有桥接连接时，可以做离线审查和修改方案，工程不会因此自动改变。自动布线能力取决于实际连接的工具，本仓库不提供布线求解器。
+先在 EDA 打开目标工程及图页，再运行：
+
+    python scripts/eda_cli.py doctor
+    python scripts/eda_cli.py sessions
+    python scripts/eda_cli.py inspect --session SESSION
+
+使用 inspect 实际返回的 project、document。支持执行已审阅的本地 JS 文件以及导出当前 PCB 的 STEP；详细命令、测试和限制见 [CLI 工作流](references/api-workflow.md)。
 
 ## 安装
 
@@ -66,9 +72,7 @@ git clone https://github.com/Ibook000/jlc-easyeda-design.git "$HOME/.agents/skil
 
 也可以下载仓库 ZIP，解压后将含有 `SKILL.md` 的整个目录放进技能目录，并命名为 `jlc-easyeda-design`。
 
-安装后让 Agent 重新加载技能，或开启新会话。确认技能列表中出现 `jlc-easyeda-design`。依赖 `easyeda-api` 需要另行安装。
 
-如果此前安装了 `easyeda-schematic-net-fanout`，并准备使用本 Skill 替代它，可以将旧技能移到技能目录外备份，避免重复触发。保留 `easyeda-api`。
 
 ## 使用示例
 
@@ -154,7 +158,7 @@ jlc-easyeda-design/
 │   └── examples/schematic-keyboard.png # 原理图展示示例
 ├── examples/inventory.json          # 可运行的演示器件清单
 ├── references/
-│   ├── api-workflow.md              # 桥接连接与 API 适配
+│   ├── api-workflow.md              # 官方 CLI 与编辑器 API
 │   ├── schematic-rules.md           # 原理图与电气审核
 │   ├── pcb-rules.md                 # PCB 布局、布线与铺铜
 │   ├── pcb-layout-refinement.md     # 模块下方利用、45° 转角与线形整理
@@ -163,6 +167,8 @@ jlc-easyeda-design/
 │   ├── verification.md              # 验收与交付检查
 │   ├── defaults.json                # 候选默认参数
 │   └── sources.md                   # 来源、版本与适用范围
+├── scripts/eda_cli.py                # 会话、工程核对、JS 执行、STEP 导出
+├── tests/test_eda_cli.py             # CLI 适配回归（不启动 EDA）
 ├── scripts/silkscreen_values.py     # 丝印文本计划与读回核对
 └── LICENSE
 ```
@@ -181,6 +187,8 @@ jlc-easyeda-design/
 
 ## 来源与许可
 
-本项目整合并改写了 [jlc-easyeda-pcb-routing](https://github.com/LJ951/jlc-easyeda-pcb-routing) 和 [easyeda-enhanced-schematic-skill](https://github.com/easyeda/easyeda-enhanced-schematic-skill) 的相关工作流程，使用 [easyeda-api-skill](https://github.com/easyeda/easyeda-api-skill) 作为外部执行依赖。具体来源版本与适用范围见 [sources.md](references/sources.md)。
+本项目整合并改写了 [jlc-easyeda-pcb-routing](https://github.com/LJ951/jlc-easyeda-pcb-routing) 和 [easyeda-enhanced-schematic-skill](https://github.com/easyeda/easyeda-enhanced-schematic-skill) 的相关工作流程；当前执行路径是官方内置 CLI。具体来源版本与适用范围见 [sources.md](references/sources.md)。
 
 采用 [MIT License](LICENSE)，保留上游版权声明。
+
+#嘉立创EDA AI生态热身赛
