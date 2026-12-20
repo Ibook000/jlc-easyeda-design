@@ -34,7 +34,7 @@ export class Native {
     this.version=version
     return {version,connected:d.connected,versionMatch:d.versionMatch,bridgeVersion:d.bridgeVersion}
   }
-  ready(action,wait=false){
+  ready(action,wait=false,required){
     const d=this.doctor()
     check(d.connected===true&&d.versionMatch===true,'请打开嘉立创客户端并确认 CLI 和编辑器版本匹配 '+JSON.stringify(d))
     if(action==='sessions'){this.exec('session','--help');return}
@@ -42,6 +42,7 @@ export class Native {
     for(const f of ['--code-file','--session','--timeout'])check(flags.includes(f),'本机缺少 invoke '+f)
     const api=this.exec('doc','api','--help')
     check(api.includes('--class-name'),'本机 doc api 语法已变更')
+    if(required)return this.verifyMethods(required)
     const methods={DMT_Project:['getCurrentProjectInfo'],DMT_SelectControl:['getCurrentDocumentInfo']}
     if(action==='drc')methods.PCB_Drc=['check','checkDetailed']
     else{
@@ -54,21 +55,24 @@ export class Native {
       methods.PCB_PrimitiveComponent=['getAll','getAllPinsByPrimitiveId',...(action==='apply'?['get','modify']:[])]
       for(const k of ['Line','Polyline','Arc','Via','Pour','Region','Pad','Fill'])methods['PCB_Primitive'+k]=['getAll']
     }
+    this.verifyMethods(methods)
+  }
+  verifyMethods(methods){
     for(const [cls,names] of Object.entries(methods)){
       const doc=JSON.stringify(this.exec('doc','api','--class-name',cls))
       for(const key of names)check(new RegExp('\\b'+key+'\\b').test(doc),'本机文档无法确认 '+cls+'.'+key)
     }
   }
   sessions(){this.ready('sessions');return this.exec('session','list')}
-  invoke(session,request){
+  invoke(session,request,extension){
     check(typeof session==='string'&&session.length&&!session.startsWith('-'),'需要 --session 会话ID')
-    this.ready(request.action,request.wait)
-    if(['apply','route','status'].includes(request.action))check(this.version===request.version,'CLI 版本已变更，请重新采集')
+    this.ready(request.action,request.wait,extension?.methods)
+    if(['apply','route','status'].includes(request.action)||extension&&request.version)check(this.version===request.version,'CLI 版本已变更，请重新采集')
     const dir=mkdtempSync(join(tmpdir(),'jlc-layout-'))
     try{
       const file=join(dir,'invoke.js')
       const payload=JSON.stringify(JSON.stringify(request))
-      writeFileSync(file,'return await ('+editor.toString()+')(eda,JSON.parse('+payload+'));',{mode:0o600})
+      writeFileSync(file,'return await ('+(extension?.program??editor.toString())+')(eda,JSON.parse('+payload+'));',{mode:0o600})
       return this.exec('invoke','--session',session,'--code-file',file,'--timeout','180000')
     }finally{rmSync(dir,{recursive:true,force:true})}
   }

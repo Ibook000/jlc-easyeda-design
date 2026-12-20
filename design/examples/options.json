@@ -1,0 +1,63 @@
+{
+  "title": "5 V 电源转接与状态指示",
+  "requirements": "演示从选型到 PCB 布局的流程，两个电源接口、旁路电容和独立指示支路。仅供软件测试。",
+  "fixture": true,
+  "positions": [
+    {
+      "ref": "C1",
+      "role": "输入旁路",
+      "packages": [
+        "C0603"
+      ],
+      "tests": [
+        {
+          "name": "额定电压",
+          "op": ">=",
+          "limit": 10,
+          "unit": "V"
+        }
+      ],
+      "choices": [
+        {
+          "symbol": "capacitor",
+          "value": "100 nF",
+          "manufacturer": "DEMO",
+          "mpn": "TEST-C100N-L",
+          "lcsc": "DEMO-LOW",
+          "package": "C0603",
+          "datasheet": "虚拟器件规范 1.0",
+          "reason": "输入端的局部旁路",
+          "pins": [
+            "1",
+            "2"
+          ],
+          "uuid": "test-low",
+          "libraryUuid": "demo",
+          "ratings": {
+            "额定电压": 6.3
+          }
+        },
+        {
+          "symbol": "capacitor",
+          "value": "100 nF",
+          "manufacturer": "DEMO",
+          "mpn": "TEST-C100N",
+          "lcsc": "DEMO-2",
+          "package": "C0603",
+          "datasheet": "虚拟器件规范 1.0",
+          "reason": "输入端的局部旁路",
+          "pins": [
+            "1",
+            "2"
+          ],
+          "uuid": "test-C1",
+          "libraryUuid": "demo",
+          "ratings": {
+            "额定电压": 16
+          }
+        }
+      ],
+      "selected": "DEMO-2"
+    }
+  ]
+}

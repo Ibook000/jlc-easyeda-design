@@ -6,14 +6,14 @@ description: 统一嘉立创 EDA / EasyEDA 专业版原理图绘制与电气审�
 # 嘉立创 EDA 原理图与 PCB 设计
 
 将原理图、电气连接、PCB 和制造检查作为同一条设计流程。使用中文解释结论。
-通用入口为 `scripts/eda_cli.py`，全板布局可用 `layout/cli.js`。在线操作使用官方桌面 CLI，禁止回退到第三方扩展或网关。布局模块的网格试布线只用于估算，真实自动布线由桌面客户端执行。
+通用入口为 `scripts/eda_cli.py`，选型到转板用 `design/cli.mjs`，全板布局可用 `layout/cli.js`。在线操作使用官方桌面 CLI，禁止回退到第三方扩展或网关。布局模块的网格试布线只用于估算，真实自动布线由桌面客户端执行。
 
 ## 按任务加载规则
 
 | 任务 | 必读文件 |
 | --- | --- |
 | 连接 EDA、读取或修改工程 | [api-workflow.md](references/api-workflow.md) |
-| 原理图选型、连线、改引脚、转 PCB | [schematic-rules.md](references/schematic-rules.md) |
+| 原理图选型、连线、改引脚、转 PCB | [schematic-rules.md](references/schematic-rules.md)、[选型与转板](design/README.md) |
 | 智能全板布局、双面试放、离线试布线 | [布局模块说明](layout/README.md) |
 | 布局、布线、铺铜、PCB 审核 | [pcb-rules.md](references/pcb-rules.md) |
 | PCB 创建、器件移动或换值、丝印调整 | [silkscreen-rules.md](references/silkscreen-rules.md) |
@@ -47,7 +47,11 @@ description: 统一嘉立创 EDA / EasyEDA 专业版原理图绘制与电气审�
 - 仅在不影响关键决策时采用普通 FR-4、1 oz、低压板的候选默认值；不要由此猜板厚或阻抗叠层。
 - 对只加丝印的任务沿用现有电气与铜层设计，只核实数值来源和制造条件。
 
-### 2. 原理图与连接审核
+### 2. 先确定器件，再绘制原理图
+
+- 新设计先确认电气与装配需求，按模块列器件。使用 search 检索官方库，shortlist 按统一条件比较，review 回查器件和封装。交付包含位号、用途、厂商、订货型号、立创编号、封装、关键参数、选用理由、资料依据及备选的清单。未明确的选型先解决，禁止默认选第一个搜索结果。用户已经指定并核准的型号直接复核，无须重复选择。
+- 按核准的连接表使用 plan 预排。遵循输入在左、输出在右、上下留白、同类器件对齐的原则。区内优先短直连线，跨模块使用清晰的同名网络。核对真实库符号方向、文字、极性、标题和图框。预览简图不能当作实机截图。
+- 仅在用户授权的副本执行 draw 或 transfer。已有设计优先 check，复核网表和 ERC。接口以本机文档为准。转板后先复核封装、焊盘、网络和机械定位，再用 handoff 生成布局预览。
 
 - 先建立实际器件编号、数据手册引脚、符号引脚、封装焊盘之间的映射。
 - 建立 `位号:引脚号 → 网络名/明确 NC` 的连接表，检查电压域、供电、去耦、启动和接口。

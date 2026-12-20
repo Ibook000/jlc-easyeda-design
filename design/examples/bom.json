@@ -1,0 +1,169 @@
+{
+  "title": "5 V 电源转接与状态指示",
+  "requirements": "演示从选型到 PCB 布局的流程，两个电源接口、旁路电容和独立指示支路。仅供软件测试。",
+  "fixture": true,
+  "parts": [
+    {
+      "ref": "J1",
+      "role": "输入接口",
+      "symbol": "header",
+      "value": "2P / IN",
+      "manufacturer": "DEMO",
+      "mpn": "TEST-P2",
+      "lcsc": "DEMO-1",
+      "package": "2.54 mm",
+      "datasheet": "虚拟器件规范 1.0",
+      "reason": "输入线束使用双针接口",
+      "checks": [
+        {
+          "name": "针数",
+          "actual": 2,
+          "op": "=",
+          "limit": 2,
+          "unit": "pin"
+        }
+      ],
+      "pins": [
+        "1",
+        "2"
+      ],
+      "uuid": "test-J1",
+      "libraryUuid": "demo"
+    },
+    {
+      "ref": "C1",
+      "role": "输入旁路",
+      "symbol": "capacitor",
+      "value": "100 nF",
+      "manufacturer": "DEMO",
+      "mpn": "TEST-C100N",
+      "lcsc": "DEMO-2",
+      "package": "C0603",
+      "datasheet": "虚拟器件规范 1.0",
+      "reason": "输入端的局部旁路",
+      "checks": [
+        {
+          "name": "额定电压",
+          "actual": 16,
+          "op": ">=",
+          "limit": 10,
+          "unit": "V"
+        }
+      ],
+      "pins": [
+        "1",
+        "2"
+      ],
+      "uuid": "test-C1",
+      "libraryUuid": "demo"
+    },
+    {
+      "ref": "R1",
+      "role": "限流",
+      "symbol": "resistor",
+      "value": "1 kΩ",
+      "manufacturer": "DEMO",
+      "mpn": "TEST-R1K",
+      "lcsc": "DEMO-3",
+      "package": "R0603",
+      "datasheet": "虚拟器件规范 1.0",
+      "reason": "按指示灯支路的电流目标选择",
+      "checks": [
+        {
+          "name": "标称阻值",
+          "actual": 1000,
+          "op": "=",
+          "limit": 1000,
+          "unit": "Ω"
+        }
+      ],
+      "pins": [
+        "1",
+        "2"
+      ],
+      "uuid": "test-R1",
+      "libraryUuid": "demo"
+    },
+    {
+      "ref": "D1",
+      "role": "运行指示",
+      "symbol": "led",
+      "value": "GREEN",
+      "manufacturer": "DEMO",
+      "mpn": "TEST-GREEN",
+      "lcsc": "DEMO-4",
+      "package": "LED0603",
+      "datasheet": "虚拟器件规范 1.0",
+      "reason": "绿色发光，演示中 2 为阳极",
+      "checks": [
+        {
+          "name": "额定正向电流",
+          "actual": 20,
+          "op": ">=",
+          "limit": 5,
+          "unit": "mA"
+        }
+      ],
+      "pins": [
+        "1",
+        "2"
+      ],
+      "uuid": "test-D1",
+      "libraryUuid": "demo"
+    },
+    {
+      "ref": "C2",
+      "role": "输出旁路",
+      "symbol": "capacitor",
+      "value": "1 μF",
+      "manufacturer": "DEMO",
+      "mpn": "TEST-C1U",
+      "lcsc": "DEMO-5",
+      "package": "C0805",
+      "datasheet": "虚拟器件规范 1.0",
+      "reason": "输出连接器旁储能",
+      "checks": [
+        {
+          "name": "额定电压",
+          "actual": 16,
+          "op": ">=",
+          "limit": 10,
+          "unit": "V"
+        }
+      ],
+      "pins": [
+        "1",
+        "2"
+      ],
+      "uuid": "test-C2",
+      "libraryUuid": "demo"
+    },
+    {
+      "ref": "J2",
+      "role": "输出接口",
+      "symbol": "header",
+      "value": "2P / OUT",
+      "manufacturer": "DEMO",
+      "mpn": "TEST-P2B",
+      "lcsc": "DEMO-6",
+      "package": "2.54 mm",
+      "datasheet": "虚拟器件规范 1.0",
+      "reason": "输出端双针连接器",
+      "checks": [
+        {
+          "name": "针数",
+          "actual": 2,
+          "op": "=",
+          "limit": 2,
+          "unit": "pin"
+        }
+      ],
+      "pins": [
+        "1",
+        "2"
+      ],
+      "uuid": "test-J2",
+      "libraryUuid": "demo"
+    }
+  ]
+}

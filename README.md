@@ -1,8 +1,27 @@
 # jlc-easyeda-design
 
-用嘉立创 EDA 专业版官方 CLI 读取 PCB，在本地计算器件布局，并在写回前检查移动清单。仓库同时提供原理图审核、设计规则、铺铜、丝印和交付检查工具。
+使用嘉立创 EDA 专业版官方 CLI，先确认器件型号和封装，再生成原理图、核对连接并导入 PCB。原理图的功能分区可以直接用于智能 PCB 布局。
 
-**JLC Layout Lab v0.4.0** · 设计工具集 v1.2.0 · MIT License
+**设计工具集 v1.3.0** · JLC Layout Lab v0.4.0 · MIT License
+
+## 从器件选型到 PCB
+
+[![5 V 电源转接板示例。输入、指示灯和输出分区展示](design/examples/schematic.svg)](design/README.md)
+
+1. **选器件**　按需求查询官方库，比较候选的手册参数和封装。逐项确定厂商、完整型号与立创编号，审阅选型表。
+2. **画原理图**　按已核准的连接表组织功能分区，自动分列或手动排列。使用库符号的实际引脚布线，检查重叠、网表与 ERC。
+3. **转 PCB**　将核准的原理图导入同一板子下的空白 PCB。逐个核对封装、焊盘和网络，再按区域生成布局候选。
+
+[完整命令与输入格式](design/README.md) · [候选比较示例](design/examples/options.json) · [示例 BOM](design/examples/bom.json) · [模块与引脚表](design/examples/circuit.json)
+
+在仓库根目录运行以下命令，使用 Node.js 20 或更高版本。打开生成的 `runs/demo/schematic.svg` 和 `runs/demo/preview.html` 查看原理图预排与 PCB 布局。示例采用模拟器件和预设板框，无法用于采购。
+
+```sh
+node design/cli.mjs demo --out runs/demo
+node --test design/tests/*.test.mjs
+```
+
+**当前范围**　自动绘图限空白单页，自动导入限关联的空 PCB。已有原理图可以按连接表只读核验。选型参数、手册、引脚定义、实际板框和装配条件需要工程复核。在线流程按官方接口开发并用模拟客户端回归，尚未在真实桌面端完成验证。
 
 ## 智能 PCB 布局
 
@@ -101,6 +120,14 @@ git clone https://github.com/Ibook000/jlc-easyeda-design.git "$HOME/.agents/skil
 
 ## 使用示例
 
+**从需求生成新设计**
+
+```text
+先整理我的电压、电流、接口和机械要求。按功能列出型号、立创编号、封装、参数依据和备选。
+选型确定后再画原理图。输入在左，输出在右，按模块对齐。用核准的引脚连接表检查网表和 ERC，
+确认目标 PCB 后再导入，核对焊盘映射并给出布局预览。
+```
+
 显式指定 `$jlc-easyeda-design`，再描述工程、目标和需要保留的部分。
 
 **审核原理图：**
@@ -176,6 +203,7 @@ API 返回成功后还要读回核对。ERC、DRC、Gerber 或制造检查未执
 
 ```text
 jlc-easyeda-design/
+├── design/                          # 器件选型、原理图绘制、校验及 PCB 交接
 ├── layout/                          # 独立布局求解器、预览、算例与测试
 ├── SKILL.md                         # 技能入口与统一流程
 ├── agents/openai.yaml               # 技能展示与调用配置
