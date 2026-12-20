@@ -1,0 +1,15 @@
+{
+  "gap": 0.34,
+  "edge": 0.5,
+  "grid": 0.25,
+  "routing": {
+    "pitch": 0.4,
+    "padRadius": 0.32,
+    "budget": 800000
+  },
+  "floorplan": {
+    "passes": 3,
+    "maxTrials": 5,
+    "align": 3
+  }
+}

@@ -1,10 +1,33 @@
 # jlc-easyeda-design
 
-给 AI Agent 用的嘉立创 EDA 专业版设计 Skill，把原理图、电气审核、PCB 布局布线、GND 铺铜、器件值丝印和交付检查放进同一套流程。
+用嘉立创 EDA 专业版官方 CLI 读取 PCB，在本地计算器件布局，并在写回前检查移动清单。仓库同时提供原理图审核、设计规则、铺铜、丝印和交付检查工具。
 
-**当前版本：1.1.0** · **MIT License**
+**JLC Layout Lab v0.4.0** · 设计工具集 v1.2.0 · MIT License
 
-## 先看效果
+## 智能 PCB 布局
+
+[![120 件阵列板在相同网格下的布局和试布线对照](layout/demo/array120.png)](layout/README.md)
+
+图中使用固定种子 73。8 个芯片位置不变，112 个电阻按所属芯片排列，估算路径从 469.10 mm 降至 364.25 mm。两个方案都连通了 216 条网格连接。
+
+[使用说明与完整测试结果](layout/README.md) · [下载交互预览，保存后用浏览器打开](https://raw.githubusercontent.com/Ibook000/jlc-easyeda-design/main/layout/demo/preview.html) · [查看双面板案例](layout/demo/mixed.png)
+
+### 本地试跑
+
+克隆仓库后进入 `layout`，使用 Node.js 20 或更高版本。无须安装 npm 依赖，也可直接打开 `layout/demo/preview.html`。
+
+```sh
+cd layout
+node cli.js demo --out runs/first
+node --test
+```
+
+打开生成的 `runs/first/preview.html`，切换 7 块示例板，选中功能区即可对比局部布局。分区、接地与供电、去耦、晶振、Buck、USB、CAN 和以太网候选一起参与分析。默认保留原板面，翻面需显式配置。
+
+**适用范围**　当前适合未布线的矩形板副本。网格试布线用于评估布局，无法据此确认真实线距、阻抗或可制造性。布局模块以专业版 4.1.128 为接入基线，桌面端写回、自动布线与原生 DRC 仍需实机验证。
+
+<details>
+<summary>旧版演示 · 语音快捷键盘、设计视频与三维预览</summary>
 
 **语音快捷键盘电路案例**：从原理图到 PCB 布局、布线、GND 铺铜，再到客户端三维预览。
 
@@ -24,6 +47,8 @@ GIF 是静音、5 倍速预览。视频前段依据工程数据制作流程动�
 
 点击图片查看原图。以上展示项目设计结果与流程，视频并非历史操作的连续录屏；工程检查范围和媒体来源见 [素材说明](docs/media/README.md)。
 
+</details>
+
 ## 能做什么
 
 | 任务 | 关注点 |
@@ -40,9 +65,9 @@ GIF 是静音、5 倍速预览。视频前段依据工程数据制作流程动�
 
 ## 依赖与运行方式
 
-- 在线读写走[嘉立创 EDA 专业版官方 CLI](https://prodocs.easyeda.com/cn/api/guide/cli.html)，桌面版须为 **4.1.70+**。国内版 lceda-pro，国际版 easyeda-pro。不需要第三方扩展、网关或 WebSocket 服务。
+- 原有 Python 工具的在线读写走[嘉立创 EDA 专业版官方 CLI](https://prodocs.easyeda.com/cn/api/guide/cli.html)，桌面版须为 **4.1.70+**。国内版 lceda-pro，国际版 easyeda-pro。不需要第三方扩展、网关或 WebSocket 服务。
 - Python 3.10+。若 CLI 不在 PATH，用 --cli 指向官方可执行文件；脚本须在运行目标 EDA 的电脑上执行。
-- 没有 CLI 或会话、工程不匹配时，在线操作直接失败；仍可做离线审查和丝印清单。没有内置自动布线求解器。
+- 离线可做布局试算、设计审查和丝印清单。没有 CLI 或目标会话、工程不匹配时会停止在线操作。真实自动布线由编辑器执行。
 
 先在 EDA 打开目标工程及图页，再运行：
 
@@ -151,6 +176,7 @@ API 返回成功后还要读回核对。ERC、DRC、Gerber 或制造检查未执
 
 ```text
 jlc-easyeda-design/
+├── layout/                          # 独立布局求解器、预览、算例与测试
 ├── SKILL.md                         # 技能入口与统一流程
 ├── agents/openai.yaml               # 技能展示与调用配置
 ├── assets/

@@ -1,0 +1,75 @@
+{
+  "node": "v24.24.0",
+  "platform": "linux",
+  "seed": 73,
+  "medianMS": {
+    "v03": 1596.65,
+    "fast": 608.03
+  },
+  "samples": {
+    "v03": [
+      {
+        "elapsedMS": 1800.37,
+        "mm": 469.101758,
+        "vias": 0,
+        "links": 216
+      },
+      {
+        "elapsedMS": 1603.19,
+        "mm": 469.101758,
+        "vias": 0,
+        "links": 216
+      },
+      {
+        "elapsedMS": 1596.65,
+        "mm": 469.101758,
+        "vias": 0,
+        "links": 216
+      },
+      {
+        "elapsedMS": 1503.15,
+        "mm": 469.101758,
+        "vias": 0,
+        "links": 216
+      },
+      {
+        "elapsedMS": 1479.9,
+        "mm": 469.101758,
+        "vias": 0,
+        "links": 216
+      }
+    ],
+    "fast": [
+      {
+        "elapsedMS": 600.79,
+        "mm": 364.250968,
+        "vias": 0,
+        "links": 216
+      },
+      {
+        "elapsedMS": 644.31,
+        "mm": 364.250968,
+        "vias": 0,
+        "links": 216
+      },
+      {
+        "elapsedMS": 624.5,
+        "mm": 364.250968,
+        "vias": 0,
+        "links": 216
+      },
+      {
+        "elapsedMS": 608.03,
+        "mm": 364.250968,
+        "vias": 0,
+        "links": 216
+      },
+      {
+        "elapsedMS": 577.55,
+        "mm": 364.250968,
+        "vias": 0,
+        "links": 216
+      }
+    ]
+  }
+}

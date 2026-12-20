@@ -1,0 +1,912 @@
+{
+  "name": "混合信号板 · 双面布局与隔离",
+  "units": "mm",
+  "bounds": [
+    0,
+    0,
+    64,
+    39
+  ],
+  "parts": [
+    {
+      "ref": "U1",
+      "x": 15,
+      "y": 19,
+      "box": [
+        -3.5,
+        -4.0,
+        3.5,
+        4.0
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": true,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "AIN1",
+          "dx": -3,
+          "dy": 3,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "AIN2",
+          "dx": -3,
+          "dy": 1,
+          "layer": 1
+        },
+        {
+          "pin": "3",
+          "net": "AIN3",
+          "dx": -3,
+          "dy": -1,
+          "layer": 1
+        },
+        {
+          "pin": "4",
+          "net": "AIN4",
+          "dx": -3,
+          "dy": -3,
+          "layer": 1
+        },
+        {
+          "pin": "5",
+          "net": "ADC1",
+          "dx": 3,
+          "dy": -3,
+          "layer": 1
+        },
+        {
+          "pin": "6",
+          "net": "ADC2",
+          "dx": 3,
+          "dy": -1,
+          "layer": 1
+        },
+        {
+          "pin": "7",
+          "net": "ADC3",
+          "dx": 3,
+          "dy": 1,
+          "layer": 1
+        },
+        {
+          "pin": "8",
+          "net": "ADC4",
+          "dx": 3,
+          "dy": 3,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "J1",
+      "x": 3,
+      "y": 18,
+      "box": [
+        -1.5,
+        -4.5,
+        1.5,
+        4.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": true,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "AIN1",
+          "dx": 0.9,
+          "dy": 3,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "AIN2",
+          "dx": 0.9,
+          "dy": 1,
+          "layer": 1
+        },
+        {
+          "pin": "3",
+          "net": "AIN3",
+          "dx": 0.9,
+          "dy": -1,
+          "layer": 1
+        },
+        {
+          "pin": "4",
+          "net": "AIN4",
+          "dx": 0.9,
+          "dy": -3,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "U2",
+      "x": 46,
+      "y": 28,
+      "box": [
+        -3.5,
+        -4.0,
+        3.5,
+        4.0
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": true,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "GPIO1",
+          "dx": -3,
+          "dy": 3,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "GPIO2",
+          "dx": -3,
+          "dy": 1,
+          "layer": 1
+        },
+        {
+          "pin": "3",
+          "net": "GPIO3",
+          "dx": -3,
+          "dy": -1,
+          "layer": 1
+        },
+        {
+          "pin": "4",
+          "net": "GPIO4",
+          "dx": -3,
+          "dy": -3,
+          "layer": 1
+        },
+        {
+          "pin": "5",
+          "net": "CANH",
+          "dx": 3,
+          "dy": 2,
+          "layer": 1
+        },
+        {
+          "pin": "6",
+          "net": "CANL",
+          "dx": 3,
+          "dy": 1,
+          "layer": 1
+        },
+        {
+          "pin": "7",
+          "net": "CLK1",
+          "dx": 3,
+          "dy": -1,
+          "layer": 1
+        },
+        {
+          "pin": "8",
+          "net": "CLK2",
+          "dx": 3,
+          "dy": -3,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "J2",
+      "x": 61,
+      "y": 30,
+      "box": [
+        -1.5,
+        -2.5,
+        1.5,
+        2.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": true,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "CANH",
+          "dx": -0.9,
+          "dy": 0.6,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "CANL",
+          "dx": -0.9,
+          "dy": -0.6,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "U3",
+      "x": 46,
+      "y": 10,
+      "box": [
+        -3.5,
+        -4.0,
+        3.5,
+        4.0
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": true,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "DATA1",
+          "dx": -3,
+          "dy": 3,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "DATA2",
+          "dx": -3,
+          "dy": 1,
+          "layer": 1
+        },
+        {
+          "pin": "3",
+          "net": "DATA3",
+          "dx": -3,
+          "dy": -1,
+          "layer": 1
+        },
+        {
+          "pin": "4",
+          "net": "DATA4",
+          "dx": -3,
+          "dy": -3,
+          "layer": 1
+        },
+        {
+          "pin": "5",
+          "net": "ETH_TXP",
+          "dx": 3,
+          "dy": 3,
+          "layer": 1
+        },
+        {
+          "pin": "6",
+          "net": "ETH_TXN",
+          "dx": 3,
+          "dy": 2,
+          "layer": 1
+        },
+        {
+          "pin": "7",
+          "net": "ETH_RXP",
+          "dx": 3,
+          "dy": -2,
+          "layer": 1
+        },
+        {
+          "pin": "8",
+          "net": "ETH_RXN",
+          "dx": 3,
+          "dy": -3,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "J3",
+      "x": 61,
+      "y": 10,
+      "box": [
+        -1.5,
+        -4.0,
+        1.5,
+        4.0
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": true,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "ETH_TXP",
+          "dx": -0.9,
+          "dy": 3,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "ETH_TXN",
+          "dx": -0.9,
+          "dy": 2,
+          "layer": 1
+        },
+        {
+          "pin": "3",
+          "net": "ETH_RXP",
+          "dx": -0.9,
+          "dy": -2,
+          "layer": 1
+        },
+        {
+          "pin": "4",
+          "net": "ETH_RXN",
+          "dx": -0.9,
+          "dy": -3,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "U4",
+      "x": 28,
+      "y": 20,
+      "box": [
+        -3.5,
+        -3.5,
+        3.5,
+        3.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": true,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "ADC1",
+          "dx": -3,
+          "dy": 2.4,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "ADC2",
+          "dx": -3,
+          "dy": 0.8,
+          "layer": 1
+        },
+        {
+          "pin": "3",
+          "net": "ADC3",
+          "dx": -3,
+          "dy": -0.8,
+          "layer": 1
+        },
+        {
+          "pin": "4",
+          "net": "ADC4",
+          "dx": -3,
+          "dy": -2.4,
+          "layer": 1
+        },
+        {
+          "pin": "5",
+          "net": "DATA1",
+          "dx": 3,
+          "dy": -2.4,
+          "layer": 1
+        },
+        {
+          "pin": "6",
+          "net": "DATA2",
+          "dx": 3,
+          "dy": -0.8,
+          "layer": 1
+        },
+        {
+          "pin": "7",
+          "net": "DATA3",
+          "dx": 3,
+          "dy": 0.8,
+          "layer": 1
+        },
+        {
+          "pin": "8",
+          "net": "DATA4",
+          "dx": 3,
+          "dy": 2.4,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "U5",
+      "x": 27,
+      "y": 8,
+      "box": [
+        -2.5,
+        -2.0,
+        2.5,
+        2.0
+      ],
+      "angle": 0,
+      "layer": 2,
+      "locked": true,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "REF_A",
+          "dx": -1.8,
+          "dy": 1.1,
+          "layer": 2
+        },
+        {
+          "pin": "2",
+          "net": "REF_B",
+          "dx": -1.8,
+          "dy": -1.1,
+          "layer": 2
+        },
+        {
+          "pin": "3",
+          "net": "REF_C",
+          "dx": 1.8,
+          "dy": 1.1,
+          "layer": 2
+        },
+        {
+          "pin": "4",
+          "net": "REF_D",
+          "dx": 1.8,
+          "dy": -1.1,
+          "layer": 2
+        }
+      ]
+    },
+    {
+      "ref": "R1",
+      "x": 15,
+      "y": 35,
+      "box": [
+        -0.9,
+        -0.5,
+        0.9,
+        0.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": false,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "AIN1",
+          "dx": -0.67,
+          "dy": 0,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "AGND",
+          "dx": 0.67,
+          "dy": 0,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "R5",
+      "x": 15,
+      "y": 31,
+      "box": [
+        -0.9,
+        -0.5,
+        0.9,
+        0.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": false,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "GPIO1",
+          "dx": -0.67,
+          "dy": 0,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "DGND",
+          "dx": 0.67,
+          "dy": 0,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "R9",
+      "x": 34,
+      "y": 35,
+      "box": [
+        -0.9,
+        -0.5,
+        0.9,
+        0.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": false,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "DATA1",
+          "dx": -0.67,
+          "dy": 0,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "DGND",
+          "dx": 0.67,
+          "dy": 0,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "R2",
+      "x": 18,
+      "y": 35,
+      "box": [
+        -0.9,
+        -0.5,
+        0.9,
+        0.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": false,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "AIN2",
+          "dx": -0.67,
+          "dy": 0,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "AGND",
+          "dx": 0.67,
+          "dy": 0,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "R6",
+      "x": 18,
+      "y": 31,
+      "box": [
+        -0.9,
+        -0.5,
+        0.9,
+        0.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": false,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "GPIO2",
+          "dx": -0.67,
+          "dy": 0,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "DGND",
+          "dx": 0.67,
+          "dy": 0,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "R10",
+      "x": 37,
+      "y": 35,
+      "box": [
+        -0.9,
+        -0.5,
+        0.9,
+        0.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": false,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "DATA2",
+          "dx": -0.67,
+          "dy": 0,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "DGND",
+          "dx": 0.67,
+          "dy": 0,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "R3",
+      "x": 21,
+      "y": 35,
+      "box": [
+        -0.9,
+        -0.5,
+        0.9,
+        0.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": false,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "AIN3",
+          "dx": -0.67,
+          "dy": 0,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "AGND",
+          "dx": 0.67,
+          "dy": 0,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "R7",
+      "x": 21,
+      "y": 31,
+      "box": [
+        -0.9,
+        -0.5,
+        0.9,
+        0.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": false,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "GPIO3",
+          "dx": -0.67,
+          "dy": 0,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "DGND",
+          "dx": 0.67,
+          "dy": 0,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "R11",
+      "x": 40,
+      "y": 35,
+      "box": [
+        -0.9,
+        -0.5,
+        0.9,
+        0.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": false,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "DATA3",
+          "dx": -0.67,
+          "dy": 0,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "DGND",
+          "dx": 0.67,
+          "dy": 0,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "R4",
+      "x": 24,
+      "y": 35,
+      "box": [
+        -0.9,
+        -0.5,
+        0.9,
+        0.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": false,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "AIN4",
+          "dx": -0.67,
+          "dy": 0,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "AGND",
+          "dx": 0.67,
+          "dy": 0,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "R8",
+      "x": 24,
+      "y": 31,
+      "box": [
+        -0.9,
+        -0.5,
+        0.9,
+        0.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": false,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "GPIO4",
+          "dx": -0.67,
+          "dy": 0,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "DGND",
+          "dx": 0.67,
+          "dy": 0,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "R12",
+      "x": 43,
+      "y": 35,
+      "box": [
+        -0.9,
+        -0.5,
+        0.9,
+        0.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": false,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "DATA4",
+          "dx": -0.67,
+          "dy": 0,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "DGND",
+          "dx": 0.67,
+          "dy": 0,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "R13",
+      "x": 6,
+      "y": 35,
+      "box": [
+        -0.9,
+        -0.5,
+        0.9,
+        0.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": false,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "REF_A",
+          "dx": -0.67,
+          "dy": 0,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "REF_B",
+          "dx": 0.67,
+          "dy": 0,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "R14",
+      "x": 9,
+      "y": 35,
+      "box": [
+        -0.9,
+        -0.5,
+        0.9,
+        0.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": false,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "REF_C",
+          "dx": -0.67,
+          "dy": 0,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "REF_D",
+          "dx": 0.67,
+          "dy": 0,
+          "layer": 1
+        }
+      ]
+    },
+    {
+      "ref": "R15",
+      "x": 31,
+      "y": 35,
+      "box": [
+        -0.9,
+        -0.5,
+        0.9,
+        0.5
+      ],
+      "angle": 0,
+      "layer": 1,
+      "locked": false,
+      "pads": [
+        {
+          "pin": "1",
+          "net": "CLK1",
+          "dx": -0.67,
+          "dy": 0,
+          "layer": 1
+        },
+        {
+          "pin": "2",
+          "net": "CLK2",
+          "dx": 0.67,
+          "dy": 0,
+          "layer": 1
+        }
+      ]
+    }
+  ]
+}

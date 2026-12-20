@@ -6,7 +6,7 @@ description: 统一嘉立创 EDA / EasyEDA 专业版原理图绘制与电气审�
 # 嘉立创 EDA 原理图与 PCB 设计
 
 将原理图、电气连接、PCB 和制造检查作为同一条设计流程。使用中文解释结论。
-本 Skill 的执行入口是 scripts/eda_cli.py，使用官方桌面 CLI，禁止回退到第三方扩展或网关；不内置自动布线求解器。
+通用入口为 `scripts/eda_cli.py`，全板布局可用 `layout/cli.js`。在线操作使用官方桌面 CLI，禁止回退到第三方扩展或网关。布局模块的网格试布线只用于估算，真实自动布线由桌面客户端执行。
 
 ## 按任务加载规则
 
@@ -14,6 +14,7 @@ description: 统一嘉立创 EDA / EasyEDA 专业版原理图绘制与电气审�
 | --- | --- |
 | 连接 EDA、读取或修改工程 | [api-workflow.md](references/api-workflow.md) |
 | 原理图选型、连线、改引脚、转 PCB | [schematic-rules.md](references/schematic-rules.md) |
+| 智能全板布局、双面试放、离线试布线 | [布局模块说明](layout/README.md) |
 | 布局、布线、铺铜、PCB 审核 | [pcb-rules.md](references/pcb-rules.md) |
 | PCB 创建、器件移动或换值、丝印调整 | [silkscreen-rules.md](references/silkscreen-rules.md) |
 | 收尾或宣称完成 | [verification.md](references/verification.md) |
@@ -58,6 +59,9 @@ description: 统一嘉立创 EDA / EasyEDA 专业版原理图绘制与电气审�
 - 对变更后的连接读取或导出实际网表；执行 ERC 并解释剩余警告。
 
 ### 3. 设计规则与布局
+
+- 自动布局先在未布线的矩形板副本上运行 `layout/cli.js` 的 capture 和 plan，核对机械锁定、分区、底层空间和移动清单。未确认允许翻面的位号保持原板面。
+- 按用户授权选择 apply。写回后核对器件、焊盘、网络和编辑器 DRC。网格连通、长度和拥塞结果仅作比较，不能代替实板设计审核。
 
 - 根据电流、信号种类、板厂工艺和接口要求建立网络类与局部例外。
 - 将安全间距、线宽、过孔、板边铜、铺铜和适用的差分规则写入项目，再读回比较。

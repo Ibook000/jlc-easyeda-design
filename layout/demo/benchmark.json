@@ -1,0 +1,1628 @@
+{
+  "version": "0.4.0",
+  "seeds": [
+    17,
+    41,
+    73,
+    101,
+    137
+  ],
+  "summary": [
+    {
+      "name": "ne555",
+      "mm": [
+        81.5397,
+        81.898
+      ],
+      "vias": [
+        0.8,
+        1.6
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "outside": [
+        2,
+        1.4
+      ],
+      "aligned": [
+        0.4,
+        2.2
+      ],
+      "violations": [
+        0,
+        0
+      ],
+      "hot": [
+        0,
+        0.2
+      ],
+      "connected": 5
+    },
+    {
+      "name": "mcu",
+      "mm": [
+        398.2074,
+        398.7277
+      ],
+      "vias": [
+        14,
+        14.4
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "outside": [
+        5,
+        4.2
+      ],
+      "aligned": [
+        1.4,
+        5.8
+      ],
+      "violations": [
+        0.8,
+        0.2
+      ],
+      "hot": [
+        3.4,
+        3.8
+      ],
+      "connected": 5
+    },
+    {
+      "name": "buck",
+      "mm": [
+        87.0242,
+        86.11
+      ],
+      "vias": [
+        0,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "outside": [
+        1.4,
+        1.4
+      ],
+      "aligned": [
+        0.8,
+        0.8
+      ],
+      "violations": [
+        0,
+        0
+      ],
+      "hot": [
+        0.2,
+        0
+      ],
+      "connected": 5
+    },
+    {
+      "name": "channel",
+      "mm": [
+        57.2028,
+        58.9957
+      ],
+      "vias": [
+        4,
+        4
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "outside": [
+        1,
+        1
+      ],
+      "aligned": [
+        0,
+        0
+      ],
+      "violations": [
+        0,
+        0
+      ],
+      "hot": [
+        2,
+        3
+      ],
+      "connected": 5
+    },
+    {
+      "name": "usb",
+      "mm": [
+        113.2003,
+        117.1033
+      ],
+      "vias": [
+        2,
+        2.2
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "outside": [
+        2.2,
+        2.2
+      ],
+      "aligned": [
+        0.4,
+        1.2
+      ],
+      "violations": [
+        0,
+        0
+      ],
+      "hot": [
+        0.8,
+        0.8
+      ],
+      "connected": 5
+    },
+    {
+      "name": "mixed",
+      "mm": [
+        271.1065,
+        266.8411
+      ],
+      "vias": [
+        6,
+        6
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "outside": [
+        2,
+        1
+      ],
+      "aligned": [
+        11.2,
+        15
+      ],
+      "violations": [
+        0,
+        0
+      ],
+      "hot": [
+        3,
+        3
+      ],
+      "connected": 5
+    },
+    {
+      "name": "array120",
+      "mm": [
+        463.5916,
+        364.251
+      ],
+      "vias": [
+        0,
+        0
+      ],
+      "missed": [
+        0,
+        0
+      ],
+      "outside": [
+        0,
+        0
+      ],
+      "aligned": [
+        76.2,
+        112
+      ],
+      "violations": [
+        0,
+        0
+      ],
+      "hot": [
+        15.8,
+        12
+      ],
+      "connected": 5
+    }
+  ],
+  "rows": [
+    {
+      "name": "ne555",
+      "seed": 17,
+      "links": 18,
+      "baseline": {
+        "missed": 0,
+        "mm": 86.130464,
+        "vias": 0,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 0,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 84.876154,
+        "vias": 0,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 4,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "ne555",
+      "seed": 41,
+      "links": 18,
+      "baseline": {
+        "missed": 0,
+        "mm": 85.112699,
+        "vias": 0,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 0,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 83.822853,
+        "vias": 2,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 3,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "ne555",
+      "seed": 73,
+      "links": 18,
+      "baseline": {
+        "missed": 0,
+        "mm": 79.698485,
+        "vias": 2,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 0,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 79.698485,
+        "vias": 2,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 0,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "ne555",
+      "seed": 101,
+      "links": 18,
+      "baseline": {
+        "missed": 0,
+        "mm": 73.444173,
+        "vias": 2,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 0,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 75.887823,
+        "vias": 2,
+        "hot": 1,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 0,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "ne555",
+      "seed": 137,
+      "links": 18,
+      "baseline": {
+        "missed": 0,
+        "mm": 83.312446,
+        "vias": 0,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 2,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 85.204582,
+        "vias": 2,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 4,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "mcu",
+      "seed": 17,
+      "links": 47,
+      "baseline": {
+        "missed": 0,
+        "mm": 395.266287,
+        "vias": 18,
+        "hot": 4,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 5,
+        "aligned": 0,
+        "comparable": 11,
+        "gap": 2.564786,
+        "violations": 1,
+        "flipped": [],
+        "clock": [
+          0.974873
+        ],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 394.920094,
+        "vias": 17,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 4,
+        "aligned": 5,
+        "comparable": 11,
+        "gap": 3.25,
+        "violations": 0,
+        "flipped": [],
+        "clock": [
+          0.974873
+        ],
+        "diff": []
+      }
+    },
+    {
+      "name": "mcu",
+      "seed": 41,
+      "links": 47,
+      "baseline": {
+        "missed": 0,
+        "mm": 395.813493,
+        "vias": 12,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 5,
+        "aligned": 2,
+        "comparable": 11,
+        "gap": 2.25,
+        "violations": 1,
+        "flipped": [],
+        "clock": [
+          0
+        ],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 397.735066,
+        "vias": 13,
+        "hot": 2,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 5,
+        "aligned": 4,
+        "comparable": 11,
+        "gap": 2.25,
+        "violations": 1,
+        "flipped": [],
+        "clock": [
+          0
+        ],
+        "diff": []
+      }
+    },
+    {
+      "name": "mcu",
+      "seed": 73,
+      "links": 47,
+      "baseline": {
+        "missed": 0,
+        "mm": 398.495472,
+        "vias": 16,
+        "hot": 5,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 5,
+        "aligned": 2,
+        "comparable": 11,
+        "gap": 0.75,
+        "violations": 1,
+        "flipped": [],
+        "clock": [
+          0
+        ],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 401.189125,
+        "vias": 16,
+        "hot": 5,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 4,
+        "aligned": 7,
+        "comparable": 11,
+        "gap": 3.395769,
+        "violations": 0,
+        "flipped": [],
+        "clock": [
+          0
+        ],
+        "diff": []
+      }
+    },
+    {
+      "name": "mcu",
+      "seed": 101,
+      "links": 47,
+      "baseline": {
+        "missed": 0,
+        "mm": 395.863745,
+        "vias": 16,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 5,
+        "aligned": 1,
+        "comparable": 11,
+        "gap": 1.75,
+        "violations": 1,
+        "flipped": [],
+        "clock": [
+          0
+        ],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 403.88456,
+        "vias": 16,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 3,
+        "aligned": 6,
+        "comparable": 11,
+        "gap": 3.486581,
+        "violations": 0,
+        "flipped": [],
+        "clock": [
+          0
+        ],
+        "diff": []
+      }
+    },
+    {
+      "name": "mcu",
+      "seed": 137,
+      "links": 47,
+      "baseline": {
+        "missed": 0,
+        "mm": 405.597762,
+        "vias": 8,
+        "hot": 2,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 5,
+        "aligned": 2,
+        "comparable": 11,
+        "gap": 3.25,
+        "violations": 0,
+        "flipped": [],
+        "clock": [
+          0.171573
+        ],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 395.909684,
+        "vias": 10,
+        "hot": 6,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 5,
+        "aligned": 7,
+        "comparable": 11,
+        "gap": 3.972562,
+        "violations": 0,
+        "flipped": [],
+        "clock": [
+          0.171573
+        ],
+        "diff": []
+      }
+    },
+    {
+      "name": "buck",
+      "seed": 17,
+      "links": 16,
+      "baseline": {
+        "missed": 0,
+        "mm": 91.077165,
+        "vias": 0,
+        "hot": 1,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 0,
+        "aligned": 2,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 85.705844,
+        "vias": 0,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 0,
+        "aligned": 2,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "buck",
+      "seed": 41,
+      "links": 16,
+      "baseline": {
+        "missed": 0,
+        "mm": 84.180718,
+        "vias": 0,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 3,
+        "aligned": 0,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 85.620058,
+        "vias": 0,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 3,
+        "aligned": 0,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "buck",
+      "seed": 73,
+      "links": 16,
+      "baseline": {
+        "missed": 0,
+        "mm": 84.748738,
+        "vias": 0,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 0,
+        "aligned": 2,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 84.748738,
+        "vias": 0,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 0,
+        "aligned": 2,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "buck",
+      "seed": 101,
+      "links": 16,
+      "baseline": {
+        "missed": 0,
+        "mm": 87.708892,
+        "vias": 0,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 0,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 88.898232,
+        "vias": 0,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 0,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "buck",
+      "seed": 137,
+      "links": 16,
+      "baseline": {
+        "missed": 0,
+        "mm": 87.405591,
+        "vias": 0,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 0,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 85.577164,
+        "vias": 0,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 0,
+        "comparable": 5,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "channel",
+      "seed": 17,
+      "links": 6,
+      "baseline": {
+        "missed": 0,
+        "mm": 57.202795,
+        "vias": 4,
+        "hot": 2,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 0,
+        "comparable": 0,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 58.995688,
+        "vias": 4,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 0,
+        "comparable": 0,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "channel",
+      "seed": 41,
+      "links": 6,
+      "baseline": {
+        "missed": 0,
+        "mm": 57.202795,
+        "vias": 4,
+        "hot": 2,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 0,
+        "comparable": 0,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 58.995688,
+        "vias": 4,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 0,
+        "comparable": 0,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "channel",
+      "seed": 73,
+      "links": 6,
+      "baseline": {
+        "missed": 0,
+        "mm": 57.202795,
+        "vias": 4,
+        "hot": 2,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 0,
+        "comparable": 0,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 58.995688,
+        "vias": 4,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 0,
+        "comparable": 0,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "channel",
+      "seed": 101,
+      "links": 6,
+      "baseline": {
+        "missed": 0,
+        "mm": 57.202795,
+        "vias": 4,
+        "hot": 2,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 0,
+        "comparable": 0,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 58.995688,
+        "vias": 4,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 0,
+        "comparable": 0,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "channel",
+      "seed": 137,
+      "links": 6,
+      "baseline": {
+        "missed": 0,
+        "mm": 57.202795,
+        "vias": 4,
+        "hot": 2,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 0,
+        "comparable": 0,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 58.995688,
+        "vias": 4,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 0,
+        "comparable": 0,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "usb",
+      "seed": 17,
+      "links": 21,
+      "baseline": {
+        "missed": 0,
+        "mm": 112.355339,
+        "vias": 2,
+        "hot": 1,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 3,
+        "aligned": 0,
+        "comparable": 4,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": [
+          0
+        ]
+      },
+      "result": {
+        "missed": 0,
+        "mm": 116.405591,
+        "vias": 2,
+        "hot": 1,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 3,
+        "aligned": 0,
+        "comparable": 4,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "usb",
+      "seed": 41,
+      "links": 21,
+      "baseline": {
+        "missed": 0,
+        "mm": 114.683766,
+        "vias": 2,
+        "hot": 2,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 3,
+        "aligned": 0,
+        "comparable": 4,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": [
+          0
+        ]
+      },
+      "result": {
+        "missed": 0,
+        "mm": 119.15864,
+        "vias": 3,
+        "hot": 2,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 3,
+        "aligned": 4,
+        "comparable": 4,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "usb",
+      "seed": 73,
+      "links": 21,
+      "baseline": {
+        "missed": 0,
+        "mm": 112.355339,
+        "vias": 2,
+        "hot": 1,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 0,
+        "comparable": 4,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": [
+          0
+        ]
+      },
+      "result": {
+        "missed": 0,
+        "mm": 115.915999,
+        "vias": 2,
+        "hot": 1,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 0,
+        "comparable": 4,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "usb",
+      "seed": 101,
+      "links": 21,
+      "baseline": {
+        "missed": 0,
+        "mm": 112.958892,
+        "vias": 2,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 3,
+        "aligned": 0,
+        "comparable": 4,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": [
+          0
+        ]
+      },
+      "result": {
+        "missed": 0,
+        "mm": 116.673358,
+        "vias": 2,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 3,
+        "aligned": 0,
+        "comparable": 4,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "usb",
+      "seed": 137,
+      "links": 21,
+      "baseline": {
+        "missed": 0,
+        "mm": 113.648232,
+        "vias": 2,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 2,
+        "comparable": 4,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": [
+          0
+        ]
+      },
+      "result": {
+        "missed": 0,
+        "mm": 117.362698,
+        "vias": 2,
+        "hot": 0,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 2,
+        "comparable": 4,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": [
+          0
+        ]
+      }
+    },
+    {
+      "name": "mixed",
+      "seed": 17,
+      "links": 46,
+      "baseline": {
+        "missed": 0,
+        "mm": 273.505359,
+        "vias": 6,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 9,
+        "comparable": 15,
+        "gap": 7.467262,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": [
+          0,
+          0,
+          0
+        ]
+      },
+      "result": {
+        "missed": 0,
+        "mm": 266.841142,
+        "vias": 6,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 15,
+        "comparable": 15,
+        "gap": 6.083584,
+        "violations": 0,
+        "flipped": [
+          "R13",
+          "R14"
+        ],
+        "clock": [],
+        "diff": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "mixed",
+      "seed": 41,
+      "links": 46,
+      "baseline": {
+        "missed": 0,
+        "mm": 272.330739,
+        "vias": 6,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 11,
+        "comparable": 15,
+        "gap": 7.467262,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": [
+          0,
+          0,
+          0
+        ]
+      },
+      "result": {
+        "missed": 0,
+        "mm": 266.841142,
+        "vias": 6,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 15,
+        "comparable": 15,
+        "gap": 6.083584,
+        "violations": 0,
+        "flipped": [
+          "R13",
+          "R14"
+        ],
+        "clock": [],
+        "diff": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "mixed",
+      "seed": 73,
+      "links": 46,
+      "baseline": {
+        "missed": 0,
+        "mm": 269.898757,
+        "vias": 6,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 12,
+        "comparable": 15,
+        "gap": 7.467262,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": [
+          0,
+          0,
+          0
+        ]
+      },
+      "result": {
+        "missed": 0,
+        "mm": 266.841142,
+        "vias": 6,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 15,
+        "comparable": 15,
+        "gap": 6.083584,
+        "violations": 0,
+        "flipped": [
+          "R13",
+          "R14"
+        ],
+        "clock": [],
+        "diff": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "mixed",
+      "seed": 101,
+      "links": 46,
+      "baseline": {
+        "missed": 0,
+        "mm": 269.898757,
+        "vias": 6,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 12,
+        "comparable": 15,
+        "gap": 7.467262,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": [
+          0,
+          0,
+          0
+        ]
+      },
+      "result": {
+        "missed": 0,
+        "mm": 266.841142,
+        "vias": 6,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 15,
+        "comparable": 15,
+        "gap": 6.083584,
+        "violations": 0,
+        "flipped": [
+          "R13",
+          "R14"
+        ],
+        "clock": [],
+        "diff": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "mixed",
+      "seed": 137,
+      "links": 46,
+      "baseline": {
+        "missed": 0,
+        "mm": 269.898757,
+        "vias": 6,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 2,
+        "aligned": 12,
+        "comparable": 15,
+        "gap": 7.467262,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": [
+          0,
+          0,
+          0
+        ]
+      },
+      "result": {
+        "missed": 0,
+        "mm": 266.841142,
+        "vias": 6,
+        "hot": 3,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 1,
+        "aligned": 15,
+        "comparable": 15,
+        "gap": 6.083584,
+        "violations": 0,
+        "flipped": [
+          "R13",
+          "R14"
+        ],
+        "clock": [],
+        "diff": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "array120",
+      "seed": 17,
+      "links": 216,
+      "baseline": {
+        "missed": 0,
+        "mm": 460.95962,
+        "vias": 0,
+        "hot": 14,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 0,
+        "aligned": 71,
+        "comparable": 112,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 364.250968,
+        "vias": 0,
+        "hot": 12,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 0,
+        "aligned": 112,
+        "comparable": 112,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "array120",
+      "seed": 41,
+      "links": 216,
+      "baseline": {
+        "missed": 0,
+        "mm": 452.692003,
+        "vias": 0,
+        "hot": 13,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 0,
+        "aligned": 79,
+        "comparable": 112,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 364.250968,
+        "vias": 0,
+        "hot": 12,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 0,
+        "aligned": 112,
+        "comparable": 112,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "array120",
+      "seed": 73,
+      "links": 216,
+      "baseline": {
+        "missed": 0,
+        "mm": 469.101758,
+        "vias": 0,
+        "hot": 15,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 0,
+        "aligned": 82,
+        "comparable": 112,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 364.250968,
+        "vias": 0,
+        "hot": 12,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 0,
+        "aligned": 112,
+        "comparable": 112,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "array120",
+      "seed": 101,
+      "links": 216,
+      "baseline": {
+        "missed": 0,
+        "mm": 480.107645,
+        "vias": 0,
+        "hot": 18,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 0,
+        "aligned": 65,
+        "comparable": 112,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 364.250968,
+        "vias": 0,
+        "hot": 12,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 0,
+        "aligned": 112,
+        "comparable": 112,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    },
+    {
+      "name": "array120",
+      "seed": 137,
+      "links": 216,
+      "baseline": {
+        "missed": 0,
+        "mm": 455.096881,
+        "vias": 0,
+        "hot": 19,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 0,
+        "aligned": 84,
+        "comparable": 112,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      },
+      "result": {
+        "missed": 0,
+        "mm": 364.250968,
+        "vias": 0,
+        "hot": 12,
+        "exhausted": false,
+        "issues": 0,
+        "outside": 0,
+        "aligned": 112,
+        "comparable": 112,
+        "gap": null,
+        "violations": 0,
+        "flipped": [],
+        "clock": [],
+        "diff": []
+      }
+    }
+  ]
+}
