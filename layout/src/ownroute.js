@@ -61,7 +61,7 @@ export function routeBoard(input,poses=null,opt={}){
   const m=input.r?input:model(input,opt.rules??{})
   const a=poses??m.initial
   const cfg=config(m.r.routing)
-  const {pitch:h,padRadius,clearance:clr,viaDiameter,viaDrill,viaCost,budget,edge}=Object.assign({},cfg,{edge:m.r.edge})
+  const {pitch:h,padRadius,clearance:clr,viaDiameter,viaDrill,viaCost,bendCost,budget,edge}=Object.assign({},cfg,{edge:m.r.edge})
   const wOf=name=>cfg.widths[name]??cfg.trackWidth
   const wMax=Math.max(cfg.trackWidth,...Object.values(cfg.widths))
   const [x0,y0,x1,y1]=m.bounds
@@ -91,8 +91,9 @@ export function routeBoard(input,poses=null,opt={}){
       if(Math.hypot(x0+i*h-px,y0+j*h-py)>=radius-1e-9)continue
       for(const z of layerIdx(L)){
         const idx=i+j*w+z*N
-        if(id<0){if(claim[idx]===0||claim[idx]===id)claim[idx]=-1}
-        else if(claim[idx]===0||claim[idx]===id)claim[idx]=id
+        if(id<0)claim[idx]=-1
+        else if(claim[idx]===0)claim[idx]=id
+        else if(claim[idx]!==id)claim[idx]=-1 // clearance zones of two nets overlap: nobody may pass
       }
     }
   }
@@ -144,30 +145,80 @@ export function routeBoard(input,poses=null,opt={}){
   const rank=n=>index.get(n)??priority.length
   const ordered=nets.filter(n=>n.pins.length>1).sort((p,q)=>
     rank(p.name)-rank(q.name)||Number(isGround(p.name))-Number(isGround(q.name))||p.pins.length-q.pins.length||p.id-q.id)
-  const distArr=new Float64Array(2*N),parent=new Int32Array(2*N),seen=new Uint32Array(2*N),closed=new Uint32Array(2*N)
+  // Direction-aware A* (inspired by Freerouting / KiCadRoutingTools):
+  // search state = copper cell + incoming direction. Changing direction pays a
+  // bend penalty, so a straight run or a single 45°/90° corner beats a staircase.
+  const N2=2*N,S=9*N2,distArr=new Float64Array(S),parent=new Int32Array(S),seen=new Uint8Array(S),closed=new Uint8Array(S)
+  const turnCost=(a,b)=>{if(a===8||a===b)return 0;return bendCost+0.5*(Math.min(Math.abs(a-b),8-Math.abs(a-b))-1)}
+  const dirIndex=(dx,dy)=>{for(let n=0;n<8;n++)if(dirs[n][0]===dx&&dirs[n][1]===dy)return n;return 8}
   let pass=0,expanded=0,hitBudget=false
   function pathSearch(tree,goal,id){
-    const q=new Queue(),gx=goal[0]%w,gy=Math.floor(goal[0]%N/w)
+    const q=new Queue(),gx=goal[0]%w,gy=Math.floor(goal[0]%N/w),goalSet=new Set(goal)
     const open=k=>claim[k]===0||claim[k]===id
-    pass++
+    pass++;if(pass>255){seen.fill(0);closed.fill(0);pass=1}
+    function visit(k,dir,from,g){
+      const s=dir*N2+k
+      if(closed[s]===pass||seen[s]===pass&&distArr[s]<=g)return
+      seen[s]=pass;distArr[s]=g;parent[s]=from
+      const u=Math.abs(k%w-gx),v=Math.abs(Math.floor(k%N/w)-gy)
+      q.push(s,g+Math.max(u,v)+(Math.SQRT2-1)*Math.min(u,v))
+    }
+    for(const [k,d] of tree)visit(k,d,-1,0)
+    while(q.data.length){
+      if(expanded>=budget){hitBudget=true;return null}
+      const s=q.pop()
+      if(closed[s]===pass)continue
+      expanded++;closed[s]=pass
+      const dir=Math.floor(s/N2),k=s%N2
+      if(goalSet.has(k)){
+        const nodes=[]
+        for(let t=s;t!==-1;t=parent[t])nodes.push(t%N2)
+        return nodes.reverse()
+      }
+      const i=k%w,j=Math.floor(k%N/w),g=distArr[s],b=k%N
+      for(let n=0;n<8;n++){
+        const [u,v]=dirs[n],z=k+u+v*w
+        if(i+u<0||i+u>=w||j+v<0||j+v>=H||!open(z))continue
+        if(n>=4&&(!open(k+u)||!open(k+v*w)))continue
+        visit(z,n,s,g+(n<4?1:Math.SQRT2)+turnCost(dir,n))
+      }
+      const alt=k<N?k+N:k-N
+      if(open(alt)&&(through[b]===id||!noVia[b]))visit(alt,dir,s,g+(through[b]===id?0:viaCost/h))
+    }
+    return null
+  }
+  // Fallback: plain cell A* (no direction state). Dense boards exhaust the
+  // 9-direction state budget quickly; switching to the old cell search keeps
+  // connectivity there while easy boards still get bend-minimised routes.
+  let plain=null,turnOff=false
+  function plainSearch(tree,goal,id){
+    if(!plain){
+      const M=2*N
+      plain={dist:new Float64Array(M),parent:new Int32Array(M),seen:new Uint8Array(M),closed:new Uint8Array(M),pass:0}
+    }
+    const {dist:pd,parent:pp,seen:ps,closed:pc}=plain
+    const q=new Queue(),gx=goal[0]%w,gy=Math.floor(goal[0]%N/w),goalSet=new Set(goal)
+    const open=k=>claim[k]===0||claim[k]===id
+    plain.pass++;if(plain.pass>255){ps.fill(0);pc.fill(0);plain.pass=1}
+    const pass=plain.pass
     function visit(k,from,g){
-      if(closed[k]===pass||seen[k]===pass&&distArr[k]<=g)return
-      seen[k]=pass;distArr[k]=g;parent[k]=from
+      if(pc[k]===pass||ps[k]===pass&&pd[k]<=g)return
+      ps[k]=pass;pd[k]=g;pp[k]=from
       const u=Math.abs(k%w-gx),v=Math.abs(Math.floor(k%N/w)-gy)
       q.push(k,g+Math.max(u,v)+(Math.SQRT2-1)*Math.min(u,v))
     }
-    for(const k of tree)visit(k,-1,0)
+    for(const k of tree.keys())visit(k,-1,0)
     while(q.data.length){
-      if(expanded>=budget){hitBudget=true;return null}
+      if(expanded>=budget*4){hitBudget=true;return null}
       const k=q.pop()
-      if(closed[k]===pass)continue
-      expanded++;closed[k]=pass
-      if(goal.includes(k)){
+      if(pc[k]===pass)continue
+      expanded++;pc[k]=pass
+      if(goalSet.has(k)){
         const nodes=[]
-        for(let t=k;t!==-1;t=parent[t])nodes.push(t)
+        for(let t=k;t!==-1;t=pp[t])nodes.push(t)
         return nodes.reverse()
       }
-      const i=k%w,j=Math.floor(k%N/w),g=distArr[k],b=k%N
+      const i=k%w,j=Math.floor(k%N/w),g=pd[k],b=k%N
       for(let n=0;n<8;n++){
         const [u,v]=dirs[n],z=k+u+v*w
         if(i+u<0||i+u>=w||j+v<0||j+v>=H||!open(z))continue
@@ -187,7 +238,7 @@ export function routeBoard(input,poses=null,opt={}){
     if(rest.length<pins.length)failed.push({net:name,from:name,to:name,a:pins[0].xy,b:pins[0].xy,reason:'pad'})
     if(!rest.length)continue
     const root=rest.splice(Math.max(0,rest.findIndex(p=>p.nodes.length)),1)[0]
-    const tree=new Set(root.nodes)
+    const tree=new Map(root.nodes.map(k=>[k,8]))
     const report={name,width,refs:[...new Set(pins.map(p=>p.ref))],links:rest.length,missed:0,mm:0,vias:0,direct:0}
     const relax=pin=>{for(const p of rest){const d=dist(pin.xy,p.xy);if(d<p.d){p.d=d;p.from=pin}}}
     relax(root)
@@ -197,21 +248,28 @@ export function routeBoard(input,poses=null,opt={}){
       if(critical&&rest.length===pins.length-1){const j=rest.findIndex(p=>p.name===critical.to);if(j>=0)at=j}
       const p=rest.splice(at,1)[0]
       const collision=!tree.size||!p.nodes.length
-      const nodes=collision?null:pathSearch(tree,p.nodes,id)
+      let nodes=collision?null:null,directBudget=false
+      if(!collision&&!turnOff){
+        const before=hitBudget
+        nodes=pathSearch(tree,p.nodes,id)
+        if(!nodes&&hitBudget&&!before){turnOff=true;hitBudget=false}
+      }
+      if(!collision&&!nodes){nodes=plainSearch(tree,p.nodes,id);directBudget=true}
       if(!nodes){
         report.missed++;failed.push({net:name,from:p.from.name,to:p.name,a:p.from.xy,b:p.xy,
           reason:collision?'pad':hitBudget?'budget':'blocked'})
         continue
       }
       report.direct+=p.d;relax(p)
-      for(const k of p.nodes)tree.add(k)
+      for(const k of p.nodes)if(!tree.has(k))tree.set(k,8)
       const goalXY=p.xy,goalLayer=p.nodes[0]<N?1:2
       let run=null,prev=0
       for(const [i,k] of nodes.entries()){
-        tree.add(k);claim[k]=id
+        claim[k]=id
         stamp(Math.round((xy(k)[0]-x0)/h),Math.round((xy(k)[1]-y0)/h),k<N?1:2,id,zz)
-        if(!i)continue
+        if(!i){if(!tree.has(k))tree.set(k,8);continue}
         const start=nodes[i-1],delta=k-start
+        tree.set(k,Math.abs(delta)===N?8:dirIndex((k%w)-(start%w),Math.floor(k%N/w)-Math.floor(start%N/w)))
         if(Math.abs(delta)===N){
           if(through[k%N]!==id){
             const at=xy(k)
