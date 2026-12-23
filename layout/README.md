@@ -83,7 +83,7 @@ node cli.js solve --board examples/array120.json --rules examples/array120.rules
 
 ## 在自己的电脑上使用
 
-需要 Node.js 20 或更新版本。使用嘉立创 EDA 专业版桌面客户端，默认国内命令名为 `lceda-pro`。本版按 2026-12-21 能查到的公开版本 4.1.128 设最低基线，新版本按运行时能力检查。没有捆绑官方程序。当前开发环境未安装桌面客户端，官方桥接、Windows 启动、自动布线和原生 DRC 仍待实机联调。先用未布线的工程副本。
+需要 Node.js 20 或更新版本。使用嘉立创 EDA 专业版桌面客户端，默认国内命令名为 `lceda-pro`。本版按 2026-12-21 能查到的公开版本 4.1.128 设最低基线，新版本按运行时能力检查。没有捆绑官方程序。当前开发环境未安装桌面客户端，官方桥接、Windows 启动、自研布线的铜线/过孔写入接口和原生 DRC 仍待实机联调。先用未布线的工程副本。
 
 1. 在客户端打开一份工程副本，将 PCB 页签置于前台。先按机械要求放好并锁定接口、安装孔和其他定位件。将需要自动排布的器件放到顶层，可先散放。
 2. Windows 用户解压后双击 `live.cmd`。脚本列出会话，输入目标会话 ID 后自动采集、计算、打开只读对比页。使用命令行可按下方流程指定规则和输出目录。
@@ -125,26 +125,27 @@ node cli.js drc --session $session
 - `drc` 对当前活动 PCB 单独调用官方检查。未布线板会有未连接项。命令失败返回 1，原生 DRC 明确未通过返回 2。请在 EDA 内复核实际布线、铺铜和最终 DRC。
 - 工程快照及预览含器件和网络信息，默认只保存本地。不要把 runs 目录公开提交。
 
-## 可选的官方自动布线和二次布局
+## 自研布线、写回与二次布局
 
-本地试布线路径只用于选方案。只有显式执行 `route` 才会发起官方自动布线，任务完成时编辑器会写入真实铜线。请在无布线的工程副本中操作，确保备份可恢复。程序不会自动删线、重复提交、切换文档或保存工程。执行期间及回读前不要手改铜线或切换页签。
+本地试布线用于选方案；最终铜线由自研双层几何布线器（`src/ownroute.js`）按真实线宽、间距和过孔规则产出，不调用官方自动布线。请在无布线的工程副本中操作，确保备份可恢复。程序不会自动删线、重复提交、切换文档或保存工程。执行期间及回读前不要手改铜线或切换页签。
 
-1. 在同一会话里完成上面的 `apply` 后，核对器件位置。使用它给出的独立 `routeConfirm` 校验码。程序会比对写回收据、全部器件及未布线状态。无法启动时先检查编辑器，避免重复启动。
-2. `status` 读取这次的任务 ID。`--wait` 每秒查询，最多等待 45 个轮询间隔。仍为 queued 或 running 时，使用新输出目录重新运行 status。若本机缺少计时器 API，可去掉 --wait 做单次查询。任务完成状态和 DRC 结果分别记录。
-3. `report.json` 包含任务状态，终态附带日志。仅在 completed 且 partial 为 false 时，程序核对板框和器件，做官方 DRC，统计铜层直线和逐网过孔。圆弧和折线仅计数，不合入直线毫米数。不能从直线长度推断布通率。失败、取消、部分结果或 DRC 未通过时 status 返回 2。未结束时返回 0 仅表示查询成功。
-4. 可用 `plan --feedback` 对匹配的原始采集文件离线重算。按官方回读的每网过孔数提高试布线代价和微调优先级，每个过孔加 20%，最高为两倍。DRC 明细供人工检查，当前不从非结构化日志猜测失败网络。已完成但 DRC 未通过的测量仍可用于估算权重。原生数据与本地路径不会混算。
+1. 在同一会话里完成上面的 `apply` 后，核对器件位置。`route` 读取写回收据与 `rules`，验证校验码和未布线快照后离线布线，输出 `route-plan.json`、`preview.html`（真实线宽、层色、过孔、未连通飞线和各网统计）以及独立的 `writeConfirm` 校验码。通过 `routing` 配置物理规则：`trackWidth`、`clearance`、`viaDiameter`、`viaDrill`、`pitch`、`widths: {网络名: 线宽}`，默认 0.20 / 0.20 / 0.60 / 0.30 mm。
+2. `apply-route` 先探测本机 `PCB_PrimitiveLine/Via` 的 `getAll/create/delete` 接口；缺接口或计划仍有几何间距问题时拒绝写入。随后分批创建铜线与过孔，写后回读端点、层、网络、线宽/过孔坐标并核对板框、器件、焊盘未变，再调用官方 `pcb_Drc.check`，明细写入 `receipt.json`。任何一步失败按反序删除本次创建的图元并回读比对，`restored`/`unresolved` 如实记录。
+3. 布线器只支持两层、正交+45°、直线段和通孔过孔；焊盘按 `padRadius` 圆近似，间距按“胶囊对圆/线段”独立复核（`clearanceAudit`），自检不通过的计划不能写入。原生 DRC 和铺铜仍由 EDA 完成并验收；未连通清单与原因（blocked/pad/budget）单独列出，不宣称自动通过制造检查。
+4. 可用 `plan --feedback` 读取 `apply-route` 生成的 `receipt.json` 离线重算。按自研回读的每网过孔数提高试布线代价和微调优先级，每个过孔加 20%，最高为两倍。已布线画布不能直接写入新布局，需恢复同一份原始未布线副本或重新采集。
 
 ```powershell
 $rc = Read-Host '输入 apply 给出的 routeConfirm'
-node cli.js route --session $session --receipt runs/receipt/receipt.json --confirm $rc --out runs/job
-node cli.js status --session $session --job runs/job/job.json --wait --out runs/result
+node cli.js route --session $session --receipt runs/receipt/receipt.json --confirm $rc --out runs/routed
+Start-Process .\runs\routed\preview.html
+$wc = Read-Host '输入 route 给出的 writeConfirm'
+node cli.js apply-route --session $session --plan runs/routed/route-plan.json --confirm $wc --out runs/written
 
-# 仅在报告确认任务完整完成后运行。若改过结果目录，请相应修改报告路径
-node cli.js plan --capture runs/input/capture.json --rules runs/input/rules.json --feedback runs/result/report.json --out runs/refined
-Start-Process .\runs\refined\preview.html
+# 可选：用写入后的实测过孔数做下一轮布局反馈（需要原始未布线采集目录）
+node cli.js plan --capture runs/input/capture.json --rules runs/input/rules.json --feedback runs/written/receipt.json --out runs/refined
 ```
 
-反馈计算只生成新方案。已布线画布不能直接写入新布局。如需再次验证，先在编辑器恢复同一份原始未布线副本，重新核对工程、快照、会话及校验码。若文档 UUID 或器件已改变，重新采集。收据与报告校验码用于防误用，本地文件必须来自可信来源。
+收据与校验码用于防误用，本地文件必须来自可信来源。离线查看布线图可用 `node cli.js route-demo --board examples/usb.json --rules examples/usb.rules.json --out runs/demo`。
 
 ## 约束参数
 
@@ -239,7 +240,7 @@ node bench.js
 node speed.js
 ```
 
-测试包括七个布局算例、空间分桶与穷举对照、翻面与回滚、最小代价配对、晶振路径与支路分离、差分网络歧义、独立网格连通检查、过孔与通孔、异网交叉、阻断与预算耗尽、种子一致性、不可行约束、固定和旋转、预览脚本模拟 DOM、模拟编辑器回读与失败恢复。非 Windows 平台还会启动模拟 CLI 子进程验证从 live、apply、route、status 到 plan --feedback 的命令链。此测试没有启动真实 EDA 客户端。
+测试包括七个布局算例、空间分桶与穷举对照、翻面与回滚、最小代价配对、晶振路径与支路分离、差分网络歧义、独立网格连通检查、过孔与通孔、异网交叉、阻断与预算耗尽、种子一致性、不可行约束、固定和旋转、预览脚本模拟 DOM、模拟编辑器回读与失败恢复。非 Windows 平台还会启动模拟 CLI 子进程验证从 live、apply、route、apply-route 到 plan --feedback 的命令链。此测试没有启动真实 EDA 客户端。
 
 ## 参考
 
