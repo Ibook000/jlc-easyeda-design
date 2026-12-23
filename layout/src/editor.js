@@ -78,68 +78,65 @@ export async function editor(eda, request){
     return {target,parts:parts.sort((a,b)=>a.ref.localeCompare(b.ref)),lines:lines.sort(),outlines:outlines.sort(),
       obstacles:obstacles.sort(),blockers:blockers.sort()}
   }
-  if(request.action==='status'){
-    const id=request.jobId
-    need(same(target,request.snapshot.target)&&typeof id==='string'&&id.length,'布线文档或任务 ID 不符')
-    let info
-    for(let step=0;;step++){
-      info=await eda.pcb_Document.getAutoJobStatus(id)
-      need(info?.jobId===id&&['queued','running','completed','failed','canceled'].includes(info.state),'找不到布线任务或返回结构已变化')
-      if(!request.wait||step>=45||!['queued','running'].includes(info.state))break
-      await new Promise((resolve,reject)=>{
-        if(!eda.sys_Timer.setTimeoutTimer('layout-'+id+'-'+step,1000,resolve))reject(new Error('轮询计时器不可用'))
-      })
-      await guard()
-    }
-    const {state:stage,progress,partial,error}=info
-    const report={target,jobId:id,state:stage,progress,partial,error}
-    await guard()
-    if(stage==='queued'||stage==='running')return report
-    report.log=await eda.pcb_Document.getAutoJobLog(id)
-    await guard()
-    if(stage!=='completed'||partial!==false)return report
-    const stable=async()=>{
-      const snapshot=await read()
-      need(same({...snapshot,blockers:[]},request.snapshot),'布线期间器件或板框发生变化，拒绝关联反馈')
-    }
-    await stable()
-    const pass=await eda.pcb_Drc.check(true,false,false)
-    need(typeof pass==='boolean','未知的 DRC 返回结构')
-    report.drc={pass,details:pass?null:await eda.pcb_Drc.checkDetailed()}
-    await guard()
-    const nets=new Map()
-    function network(obj){
-      const name=state(obj,'Net')??''
-      need(typeof name==='string','未知的网络结构')
-      if(!nets.has(name))nets.set(name,{name,lines:0,lineMM:0,vias:0})
-      return nets.get(name)
-    }
-    const copper=o=>{
-      const l=num(state(o,'Layer'))
-      return l===1||l===2||(l>=15&&l<=46)
-    }
-    for(const line of (await all('Line')).filter(copper)){
-      const [x,y,u,v]=['StartX','StartY','EndX','EndY'].map(k=>num(state(line,k)))
-      const n=network(line)
-      n.lineMM+=.0254*Math.hypot(u-x,v-y)
-      n.lines++
-    }
-    for(const via of await all('Via'))network(via).vias++
-    const list=[...nets.values()].map(n=>({...n,lineMM:num(n.lineMM)}))
-    report.measurements={nets:list,straightMM:num(list.reduce((v,n)=>v+n.lineMM,0)),
-      viaCount:list.reduce((v,n)=>v+n.vias,0),arcsExcluded:(await all('Arc')).filter(copper).length,
-      polylinesExcluded:(await all('Polyline')).filter(copper).length}
-    await stable()
-    return report
-  }
   const initial=await read()
   if(request.action==='capture')return initial
   if(request.action==='route'){
-    need(same(initial,request.snapshot)&&!initial.blockers.length,'板上已有铜或布局与写回收据不符')
-    await guard()
-    const job=await eda.pcb_Document.startAutoRouting({optimization:2})
-    need(typeof job?.jobId==='string'&&job.jobId.length,'未收到布线任务 ID，请先检查客户端，切勿重复启动')
-    return {jobId:job.jobId,target}
+    const close=(a,b)=>Math.abs(a-b)<0.001
+    need(same(initial,request.snapshot),'工程已变化，需重新采集后再布线')
+    need(!initial.blockers.length,'板上已有铜或不支持的图元，仅支持未布线板自己布线')
+    const L=eda.pcb_PrimitiveLine,V=eda.pcb_PrimitiveVia
+    need(typeof L.create==='function'&&typeof V.create==='function'&&typeof L.delete==='function'&&typeof V.delete==='function',
+      '本机缺少铜线或过孔的创建/删除接口，未写入任何铜')
+    const idOf=r=>typeof r==='string'||typeof r==='number'?r:r?.primitiveId??r?.PrimitiveId??r?.id
+    const created=[]
+    try{
+      for(const op of request.operations){
+        await guard()
+        let r
+        if(op.kind==='track'){
+          r=await L.create(op.x1,op.y1,op.x2,op.y2,op.width,op.layer,op.net)
+        }else if(op.kind==='via'){
+          r=await V.create(op.x,op.y,op.diameter,op.drill,1,2,op.net)
+        }else need(false,'未知布线操作')
+        const id=idOf(r)
+        need(id!=null,'创建铜线或过孔未返回图元 ID')
+        created.push({kind:op.kind,id,op})
+      }
+      await guard()
+      const after=await read()
+      need(same({...after,blockers:[]},{...initial,blockers:[]}),'写入期间板框、器件或焊盘发生变化')
+      const lines=new Map((await all('Line')).map(o=>[state(o,'PrimitiveId'),o]))
+      const vias=new Map((await all('Via')).map(o=>[state(o,'PrimitiveId'),o]))
+      for(const {kind,id,op} of created){
+        if(kind==='track'){
+          const o=lines.get(id)
+          need(o,'回读缺少铜线 '+id)
+          const x1=num(state(o,'StartX')),y1=num(state(o,'StartY')),x2=num(state(o,'EndX')),y2=num(state(o,'EndY'))
+          need(close(x1,op.x1)&&close(y1,op.y1)&&close(x2,op.x2)&&close(y2,op.y2),'铜线端点回读不符 '+id)
+          need(num(state(o,'Layer'))===op.layer&&(state(o,'Net')??'')===op.net,'铜线层或网络回读不符 '+id)
+          const w=state(o,'Width')
+          need(typeof w!=='number'||close(num(w),op.width),'铜线宽度回读不符 '+id)
+        }else{
+          const o=vias.get(id)
+          need(o,'回读缺少过孔 '+id)
+          need(close(num(state(o,'X')),op.x)&&close(num(state(o,'Y')),op.y),'过孔坐标回读不符 '+id)
+          need((state(o,'Net')??'')===op.net,'过孔网络回读不符 '+id)
+        }
+      }
+      const pass=await eda.pcb_Drc.check(true,false,false)
+      need(typeof pass==='boolean','未知的 DRC 返回结构')
+      const drc={pass,details:pass?null:await eda.pcb_Drc.checkDetailed()}
+      await guard()
+      return {applied:true,target,written:{tracks:created.filter(c=>c.kind==='track').length,vias:created.filter(c=>c.kind==='via').length},after,drc}
+    }catch(error){
+      const unresolved=[]
+      for(const c of created.slice().reverse()){
+        try{await guard();await (c.kind==='track'?L:V).delete(c.id)}catch{unresolved.push(c.id)}
+      }
+      let restored=false
+      try{restored=same(await read(),initial)}catch{}
+      return {applied:false,error:String(error&&error.message||error),restored,unresolved,target}
+    }
   }
   need(request.action==='apply'&&same(initial,request.snapshot),'工程已变化，需重做布局')
   need(!initial.blockers.length,'此版仅写回未布线的 PCB')

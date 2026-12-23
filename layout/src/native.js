@@ -46,14 +46,14 @@ export class Native {
     const methods={DMT_Project:['getCurrentProjectInfo'],DMT_SelectControl:['getCurrentDocumentInfo']}
     if(action==='drc')methods.PCB_Drc=['check','checkDetailed']
     else{
-      if(action==='route'||action==='status'){
-        if(wait)methods.SYS_Timer=['setTimeoutTimer']
-        methods.PCB_Document=['getAutoJobStatus','getAutoJobLog',...(action==='route'?['startAutoRouting']:[])]
-        methods.PCB_Drc=['check','checkDetailed']
-      }
+      if(action==='route')methods.PCB_Drc=['check','checkDetailed']
       methods.PCB_Primitive=['getPrimitivesBBox']
       methods.PCB_PrimitiveComponent=['getAll','getAllPinsByPrimitiveId',...(action==='apply'?['get','modify']:[])]
       for(const k of ['Line','Polyline','Arc','Via','Pour','Region','Pad','Fill'])methods['PCB_Primitive'+k]=['getAll']
+      if(action==='route'){
+        methods.PCB_PrimitiveLine=['getAll','create','delete']
+        methods.PCB_PrimitiveVia=['getAll','create','delete']
+      }
     }
     this.verifyMethods(methods)
   }
@@ -110,6 +110,24 @@ export function fromRaw(raw){
     box:p.bbox.map((v,i)=>mm(v-(i%2?p.y:p.x))),
     pads:p.pads.map(q=>({pin:q.pin,net:q.net,layer:q.layer,dx:mm(q.x-p.x),dy:mm(q.y-p.y)}))
   }))}
+}
+// Convert a reviewed routing plan (mm) to one guarded copper write request (mil).
+export function routeRequest(plan){
+  check(plan?.snapshot&&plan.routing,'缺少布线计划')
+  check(!(plan.routing.issues||[]).length,'布线结果存在间距问题，拒绝写入')
+  const mil=x=>Math.round(x/0.0254),ops=[]
+  for(const t of plan.routing.tracks){
+    check([1,2].includes(t.layer)&&t.width>0&&typeof t.net==='string','走线字段无效')
+    for(let i=1;i<t.points.length;i++){
+      const a=t.points[i-1],b=t.points[i]
+      if(Math.hypot(a[0]-b[0],a[1]-b[1])<1e-9)continue
+      ops.push({kind:'track',x1:mil(a[0]),y1:mil(a[1]),x2:mil(b[0]),y2:mil(b[1]),width:mil(t.width),layer:t.layer,net:t.net})
+    }
+  }
+  for(const v of plan.routing.vias)ops.push({kind:'via',x:mil(v.x),y:mil(v.y),diameter:mil(v.diameter),drill:mil(v.drill),net:v.net})
+  check(ops.length,'没有可写入的铜线或过孔')
+  check(ops.length<=20000,'铜线原语超过单次写入上限，请分板或降低复杂度')
+  return {action:'route',version:plan.cliVersion,snapshot:plan.snapshot,operations:ops}
 }
 export const withObstacles=(raw,rules)=>({...rules,keepouts:[...(rules.keepouts||[]),...raw.obstacles.map(b=>b.map(mm))]})
 export function applyRequest(plan,rank){
