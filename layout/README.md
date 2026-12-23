@@ -129,7 +129,7 @@ node cli.js drc --session $session
 
 本地试布线用于选方案；最终铜线由自研双层几何布线器（`src/ownroute.js`）按真实线宽、间距和过孔规则产出，不调用官方自动布线。请在无布线的工程副本中操作，确保备份可恢复。程序不会自动删线、重复提交、切换文档或保存工程。执行期间及回读前不要手改铜线或切换页签。
 
-1. 在同一会话里完成上面的 `apply` 后，核对器件位置。`route` 读取写回收据与 `rules`，验证校验码和未布线快照后离线布线，输出 `route-plan.json`、`preview.html`（真实线宽、层色、过孔、未连通飞线和各网统计）以及独立的 `writeConfirm` 校验码。通过 `routing` 配置物理规则：`trackWidth`、`clearance`、`viaDiameter`、`viaDrill`、`pitch`、`widths: {网络名: 线宽}`，默认 0.20 / 0.20 / 0.60 / 0.30 mm。
+1. 在同一会话里完成上面的 `apply` 后，核对器件位置。`route` 读取写回收据与 `rules`，验证校验码和未布线快照后离线布线，输出 `route-plan.json`、`preview.html`（真实线宽、层色、过孔、未连通飞线和各网统计）以及独立的 `writeConfirm` 校验码。通过 `routing` 配置物理规则：`trackWidth`、`clearance`、`viaDiameter`、`viaDrill`、`pitch`、`bendCost`、`widths: {网络名: 线宽}`，默认 0.20 / 0.20 / 0.60 / 0.30 mm。搜索把进入方向纳入状态并收取拐角代价（参考 Freerouting、KiCadRoutingTools 的转向/过孔代价做法）：默认 `bendCost` 为 6 个栅格步长，转向 45°/90°/135° 依次加价，因此优先长直线和单次折角；密集板耗尽方向状态预算时回退普通栅格 A*，保持连通优先。`bendCost: 0` 可关闭。重叠的不同网络焊盘避让区按禁布处理，保证间距自检为零。
 2. `apply-route` 先探测本机 `PCB_PrimitiveLine/Via` 的 `getAll/create/delete` 接口；缺接口或计划仍有几何间距问题时拒绝写入。随后分批创建铜线与过孔，写后回读端点、层、网络、线宽/过孔坐标并核对板框、器件、焊盘未变，再调用官方 `pcb_Drc.check`，明细写入 `receipt.json`。任何一步失败按反序删除本次创建的图元并回读比对，`restored`/`unresolved` 如实记录。
 3. 布线器只支持两层、正交+45°、直线段和通孔过孔；焊盘按 `padRadius` 圆近似，间距按“胶囊对圆/线段”独立复核（`clearanceAudit`），自检不通过的计划不能写入。原生 DRC 和铺铜仍由 EDA 完成并验收；未连通清单与原因（blocked/pad/budget）单独列出，不宣称自动通过制造检查。
 4. 可用 `plan --feedback` 读取 `apply-route` 生成的 `receipt.json` 离线重算。按自研回读的每网过孔数提高试布线代价和微调优先级，每个过孔加 20%，最高为两倍。已布线画布不能直接写入新布局，需恢复同一份原始未布线副本或重新采集。
@@ -183,7 +183,7 @@ node cli.js plan --capture runs/input/capture.json --rules runs/input/rules.json
 - 根据失败网络端点、沿途器件、额外绕行、过孔和拥塞挑出优先调整的器件。尝试 1、2、4、8 个布局网格的多方向移动及允许的转向。先核验固定件、包围盒、分区和焊盘距离，在合法方案上重新试布线，保留更好的结果。单独运行 v0.2 时，计划文件中的 `reference` 是旧版首选，`cooptimization.ranked` 是重排结果，`cooptimization.history` 是接受的微调记录。
 - `--placement-only` 跳过全部试布线。`--probes 0` 只关闭基线阶段的微调，电气阶段另由 --electrical-probes 控制。默认单面最多 600000 个网格，全板最多 2500 个焊盘，适合中小型双层板研究。超过规模时增大 pitch 或关闭试布线。viaCost、拥塞阈值和代价比例尚未用量产板校准。
 
-可在规则文件中添加以下可选配置。pitch 和 padRadius 为 mm，viaCost 是搜索中过孔的等效距离，budget 是每个布局的最大节点展开次数，probes 是额外微调试算次数。
+可在规则文件中添加以下可选配置。pitch 和 padRadius 为 mm，viaCost 是搜索中过孔的等效距离，bendCost 是每次转向的等效距离代价（默认 6，0 关闭），budget 是每个布局的最大节点展开次数，probes 是额外微调试算次数。
 
 ```json
 {
@@ -191,6 +191,7 @@ node cli.js plan --capture runs/input/capture.json --rules runs/input/rules.json
     "pitch": 0.25,
     "padRadius": 0.3,
     "viaCost": 3,
+    "bendCost": 6,
     "budget": 400000,
     "probes": 90
   }
