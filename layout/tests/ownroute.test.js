@@ -27,6 +27,18 @@ test('自研布线输出真实线宽与过孔，几何间距自检为零且可�
   }
 })
 
+test('方向感知 A* 的拐角代价能减少 USB 板无用转弯且不产生间距问题',()=>{
+  const turns=p=>p.tracks.reduce((s,t)=>s+(t.stub?0:Math.max(0,t.points.length-2)),0)
+  const m=model(read('usb'),read('usb.rules'))
+  const clean=routeBoard(m,m.initial)
+  const flat=model(read('usb'),{...read('usb.rules'),routing:{bendCost:0}})
+  const raw=routeBoard(flat,flat.initial)
+  assert.equal(clean.missed,0);assert.deepEqual(clean.issues,[])
+  assert.ok(turns(clean)<turns(raw),'默认拐角代价应少于零拐角代价的转弯数')
+  for(const routing of [{bendCost:-1},{bendCost:21}])
+    assert.throws(()=>routeBoard(model(read('usb'),{routing}),null),/试布线/)
+})
+
 test('按网络覆盖线宽并对间距、过孔参数做范围检查',()=>{
   const b=read('usb'),rules=read('usb.rules')
   const m=model(b,{...rules,routing:{...(rules.routing||{}),widths:{VBUS:0.4}}})
