@@ -2,12 +2,17 @@
 import {padLayer,check,round,isGround,pinAt} from './model.js'
 
 export function config(r){
-  const def={pitch:0.25,padRadius:0.30,viaCost:3,budget:400000,probes:90}
+  const def={pitch:0.25,padRadius:0.30,viaCost:3,budget:400000,probes:90,
+    trackWidth:0.2,clearance:0.2,viaDiameter:0.6,viaDrill:0.3,widths:{}}
   check(r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).every(k=>Object.hasOwn(def,k)),'试布线配置错误')
   const c={...def,...r}
-  for(const [k,lo,hi] of [['pitch',0.1,1],['padRadius',0,1.5],['viaCost',0.1,100],['budget',1,4000000],['probes',0,250]])
+  for(const [k,lo,hi] of [['pitch',0.05,1],['padRadius',0,1.5],['viaCost',0.1,100],['budget',1,4000000],['probes',0,250],
+    ['trackWidth',0.05,5],['clearance',0,5],['viaDiameter',0.15,5],['viaDrill',0.05,4]]) 
     check(Number.isFinite(c[k])&&c[k]>=lo&&c[k]<=hi,'试布线参数不在范围内 '+k)
   check(Number.isInteger(c.budget)&&Number.isInteger(c.probes),'搜索预算必须为整数')
+  check(c.viaDrill<c.viaDiameter,'过孔钻孔必须小于外径')
+  check(c.widths&&typeof c.widths==='object'&&!Array.isArray(c.widths)&&Object.entries(c.widths).every(([n,w])=>
+    typeof n==='string'&&n&&Number.isFinite(w)&&w>=0.05&&w<=10),'网络线宽表无效')
   return c
 }
 
