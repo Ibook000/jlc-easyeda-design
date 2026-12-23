@@ -42,7 +42,26 @@ function fixture(){
   }
   for(const k of ['Line','Polyline','Arc','Via','Pour','Region','Pad','Fill'])eda['pcb_Primitive'+k]={getAll:()=>[]}
   eda.pcb_PrimitivePolyline.getAll=()=>[{primitiveId:'boundary',layer:11,polygon:{getSource:()=>['R',0,1000,1600,1000,0,0]}}]
-  return {eda,records,state}
+  // Self-routing copper writeback mock: create / delete lines and vias, readback via getAll.
+  const copper={lines:[],vias:[],seq:0,created:0,failAt:0,corrupt:false,switchAt:0}
+  eda.pcb_PrimitiveLine={getAll:()=>copper.lines,
+    create:(startX,startY,endX,endY,width,layer,net)=>{
+      if(++copper.created===copper.failAt)throw Error('创建铜线中断')
+      if(++state.calls===copper.switchAt)state.doc='doc02'
+      const id='l'+(++copper.seq)
+      copper.lines.push({primitiveId:id,startX,startY,endX:copper.corrupt?endX+1:endX,endY,width,layer,net})
+      return id
+    },
+    delete:id=>{const i=copper.lines.findIndex(o=>o.primitiveId===id);if(i<0)return false;copper.lines.splice(i,1);return true}}
+  eda.pcb_PrimitiveVia={getAll:()=>copper.vias,
+    create:(x,y,outerDiameter,holeDiameter,startLayer,endLayer,net)=>{
+      if(++copper.created===copper.failAt)throw Error('创建过孔中断')
+      if(++state.calls===copper.switchAt)state.doc='doc02'
+      copper.vias.push({primitiveId:'v'+(++copper.seq),x,y,outerDiameter,holeDiameter,net})
+      return 'v'+copper.seq
+    },
+    delete:id=>{const i=copper.vias.findIndex(o=>o.primitiveId===id);if(i<0)return false;copper.vias.splice(i,1);return true}}
+  return {eda,records,state,copper}
 }
 async function prepare(f){
   const snapshot=await editor(f.eda,{action:'capture'})
@@ -128,14 +147,9 @@ function ok(value){console.log(JSON.stringify({ok:true,value}))}
 if(args.includes('--help'))console.log('lceda-pro 4.1.128.build doc doctor session invoke --class-name --session --code-file --timeout')
 else if(args[0]==='doctor')ok({connected:true,versionMatch:true,bridgeVersion:'4.1.128'})
 else if(args[0]==='session')ok([{sessionId:'s1'}])
-else if(args[0]==='doc')ok('getCurrentProjectInfo getCurrentDocumentInfo getAll getAllPinsByPrimitiveId getPrimitivesBBox get modify check checkDetailed startAutoRouting getAutoJobStatus getAutoJobLog setTimeoutTimer')
+else if(args[0]==='doc')ok('getCurrentProjectInfo getCurrentDocumentInfo getAll getAllPinsByPrimitiveId getPrimitivesBBox get modify check checkDetailed create delete')
 else if(args[0]==='invoke'){
  if(fs.existsSync('records.json'))JSON.parse(fs.readFileSync('records.json','utf8')).forEach((p,i)=>Object.assign(f.records[i],p))
- f.eda.pcb_Document={
-   startAutoRouting:()=>{fs.writeFileSync('job-started','1',{flag:'wx'});return {jobId:'j1'}},
-   getAutoJobStatus:jobId=>({jobId,state:'completed',partial:false,progress:100}),getAutoJobLog:()=>({logs:[]})
- }
- if(fs.existsSync('job-started'))f.eda.pcb_PrimitiveVia.getAll=()=>[{primitiveId:'v1',net:'VBUS5V'}]
  const fn=new (async()=>{}).constructor('eda',fs.readFileSync(args[args.indexOf('--code-file')+1],'utf8'))
  const value=await fn(f.eda)
  if(value.applied)fs.writeFileSync('records.json',JSON.stringify(f.records))
@@ -160,64 +174,60 @@ else if(args[0]==='invoke'){
     assert.equal(receipt.changed,p.candidates[0].score.moved)
     const route=['route','--session','s1','--receipt','commit/receipt.json','--out','routed','--confirm']
     launch([...route,p.digest.slice(0,12)],1)
-    launch([...route,receipt.digest.slice(0,12)])
-    launch(['status','--job','routed/job.json','--session','s1','--wait','--out','result'],2)
-    const report=JSON.parse(readFileSync(join(dir,'result/report.json')))
-    assert.equal(report.measurements.viaCount,1);assert.equal(report.drc.pass,false)
-    launch(['plan','--capture','local/capture.json','--rules','local/rules.json','--feedback','result/report.json','--probes','2','--out','refined'])
+    const planned=JSON.parse(launch([...route,receipt.digest.slice(0,12)]))
+    assert.ok(planned.tracks>0&&planned.issues===0)
+    const write=['apply-route','--session','s1','--plan','routed/route-plan.json','--out','written','--confirm']
+    launch([...write,'wrong'],1)
+    const wrote=JSON.parse(launch([...write,planned.writeConfirm]))
+    assert.equal(wrote.applied,true);assert.ok(wrote.written.tracks>0);assert.equal(wrote.drc.pass,false)
+    const report=JSON.parse(readFileSync(join(dir,'written/receipt.json')))
+    assert.equal(report.measurements.viaCount,planned.viaCount);assert.equal(report.drc.pass,false)
+    launch(['plan','--capture','local/capture.json','--rules','local/rules.json','--feedback','written/receipt.json','--probes','2','--out','refined'])
     const refined=JSON.parse(readFileSync(join(dir,'refined/plan.json')))
-    assert.deepEqual(refined.cooptimization.feedback,{VBUS5V:1.2})
+    assert.ok(Object.keys(refined.cooptimization.feedback).length>0||planned.viaCount===0)
     launch(['drc','--session','s1'],2)
   }finally{rmSync(dir,{recursive:true,force:true})}
 })
 
-test('启动自动布线要求同一未布线快照，拒绝过期收据和已布线板',async()=>{
-  const {eda,records}=fixture()
-  let calls=0
-  eda.pcb_Document={startAutoRouting:options=>{assert.deepEqual(options,{optimization:2});calls++;return {jobId:'x'}}}
-  const snapshot=await editor(eda,{action:'capture'})
-  const req={action:'route',snapshot}
-  records[0].x++
-  await assert.rejects(editor(eda,req),/收据/);records[0].x--
-  assert.equal(calls,0)
-  const result=await editor(eda,req)
-  assert.equal(result.jobId,'x');assert.equal(calls,1)
-  eda.pcb_PrimitiveVia.getAll=()=>[{primitiveId:'v1',net:'N'}]
-  await assert.rejects(editor(eda,req),/已有铜/)
-  assert.equal(calls,1)
+const track={kind:'track',x1:100,y1:100,x2:200,y2:100,width:8,layer:1,net:'N1'}
+const via={kind:'via',x:200,y:100,diameter:24,drill:12,net:'N1'}
+test('自研布线写入铜线/过孔，回读核对并记录官方 DRC',async()=>{
+  const f=fixture(),snapshot=await editor(f.eda,{action:'capture'})
+  const res=await editor(f.eda,{action:'route',snapshot,operations:[track,via]})
+  assert.equal(res.applied,true);assert.deepEqual(res.written,{tracks:1,vias:1})
+  assert.equal(f.copper.lines.length,1);assert.equal(f.copper.vias.length,1)
+  assert.deepEqual(res.drc,{pass:false,details:['unrouted']})
+  const after=await editor(f.eda,{action:'capture'})
+  assert.equal(after.blockers.length,2)
 })
-test('模拟官方轮询，按网络汇总直线与过孔，单独列出未计入的圆弧',async()=>{
-  const {eda}=fixture(),snapshot=await editor(eda,{action:'capture'})
-  let polls=0
-  eda.pcb_Document={getAutoJobStatus:jobId=>({jobId,state:++polls===1?'running':'completed',partial:false}),
-    getAutoJobLog:()=>({logs:['ok']})}
-  eda.sys_Timer={setTimeoutTimer:(id,ms,done)=>{done();return true}}
-  eda.pcb_PrimitiveLine.getAll=()=>[{primitiveId:'x',layer:1,net:'GND',startX:0,startY:0,endX:30,endY:40},
-    {primitiveId:'y',layer:3,net:'silk',startX:0,startY:0,endX:30,endY:40}]
-  eda.pcb_PrimitiveArc.getAll=()=>[{primitiveId:'a',layer:2,net:'GND'}]
-  eda.pcb_PrimitiveVia.getAll=()=>[{primitiveId:'v',net:'GND'}]
-  const r=await editor(eda,{action:'status',snapshot,jobId:'x',wait:true})
-  assert.equal(polls,2);assert.deepEqual(r.drc,{pass:false,details:['unrouted']})
-  assert.deepEqual(r.measurements,{nets:[{name:'GND',lines:1,lineMM:1.27,vias:1}],straightMM:1.27,viaCount:1,arcsExcluded:1,polylinesExcluded:0})
+test('布线写入失败时反序删除已写铜并回读恢复，切换页签不跨文档回滚',async()=>{
+  const f=fixture(),snapshot=await editor(f.eda,{action:'capture'})
+  f.copper.failAt=2
+  const res=await editor(f.eda,{action:'route',snapshot,operations:[track,via]})
+  assert.equal(res.applied,false);assert.equal(res.restored,true)
+  assert.equal(f.copper.lines.length,0);assert.equal(f.copper.vias.length,0)
+  assert.deepEqual(await editor(f.eda,{action:'capture'}),snapshot)
+  f.copper.failAt=0;f.copper.created=0;f.state.calls=0;f.copper.switchAt=1
+  const res2=await editor(f.eda,{action:'route',snapshot:await editor(f.eda,{action:'capture'}).catch(()=>null)||snapshot,operations:[track,via]})
+  assert.equal(res2.applied,false);assert.equal(res2.restored,false)
 })
-test('失败、取消、部分完成、错误任务和活动页变化不能生成有效反馈',async()=>{
-  const {eda,state,records}=fixture(),snapshot=await editor(eda,{action:'capture'})
-  const req={action:'status',snapshot,jobId:'x'}
-  eda.pcb_Drc.check=()=>assert.fail('未完成不能调用 DRC')
-  for(const stage of ['queued','running','canceled','failed','completed']){
-    eda.pcb_Document={getAutoJobStatus:jobId=>({jobId,state:stage,partial:true}),getAutoJobLog:()=>({logs:[]})}
-    const res=await editor(eda,req)
-    assert.equal(res.measurements,undefined);assert.equal(res.drc,undefined)
-  }
-  eda.pcb_Document.getAutoJobStatus=()=>({jobId:'another',state:'completed',partial:false})
-  await assert.rejects(editor(eda,req),/任务/)
-  eda.pcb_Document.getAutoJobStatus=jobId=>({jobId,state:'completed',partial:false})
-  records[0].x++
-  await assert.rejects(editor(eda,req),/发生变化/)
-  state.doc='doc02'
-  await assert.rejects(editor(eda,req),/文档/)
+test('拒绝过期快照、已有铜、回读不符与缺少创建接口',async()=>{
+  const f=fixture(),snapshot=await editor(f.eda,{action:'capture'})
+  f.copper.corrupt=true
+  const bad=await editor(f.eda,{action:'route',snapshot,operations:[track]})
+  assert.equal(bad.applied,false);assert.equal(bad.restored,true);assert.match(bad.error,/端点/)
+  f.copper.corrupt=false
+  f.eda.pcb_PrimitiveLine.getAll=()=>[{primitiveId:'old',startX:0,startY:0,endX:10,endY:0,width:8,layer:1,net:'GND'}]
+  const withCopper=await editor(f.eda,{action:'capture'})
+  await assert.rejects(editor(f.eda,{action:'route',snapshot:withCopper,operations:[track]}),/已有铜/)
+  f.eda.pcb_PrimitiveLine.getAll=()=>[]
+  f.records[0].x++
+  await assert.rejects(editor(f.eda,{action:'route',snapshot,operations:[track]}),/工程已变化/)
+  f.records[0].x--
+  const backup=f.eda.pcb_PrimitiveLine.create;delete f.eda.pcb_PrimitiveLine.create
+  await assert.rejects(editor(f.eda,{action:'route',snapshot,operations:[track]}),/创建\/删除接口/)
+  f.eda.pcb_PrimitiveLine.create=backup
 })
-
 test('模拟 CLI 翻面，验证焊盘镜像、网络和目标层，镜像不符时还原',async()=>{
   for(const ignoreMirror of [false,true]){
     const f=fixture(),p=f.records.find(p=>p.designator==='R1')
@@ -239,3 +249,4 @@ test('模拟 CLI 翻面，验证焊盘镜像、网络和目标层，镜像不符
     }
   }
 })
+
