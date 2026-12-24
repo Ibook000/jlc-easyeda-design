@@ -146,10 +146,13 @@ export function routeBoard(input,poses=null,opt={}){
   const ordered=nets.filter(n=>n.pins.length>1).sort((p,q)=>
     rank(p.name)-rank(q.name)||Number(isGround(p.name))-Number(isGround(q.name))||p.pins.length-q.pins.length||p.id-q.id)
   // Direction-aware A* (inspired by Freerouting / KiCadRoutingTools):
-  // search state = copper cell + incoming direction. Changing direction pays a
-  // bend penalty, so a straight run or a single 45°/90° corner beats a staircase.
+  // search state = copper cell + incoming direction. Only 45° turns are legal
+  // (no 90° right-angle or sharper bends); each turn pays bendCost, so paths
+  // prefer long straight runs and chamfered 45° transitions over staircases.
   const N2=2*N,S=9*N2,distArr=new Float64Array(S),parent=new Int32Array(S),seen=new Uint8Array(S),closed=new Uint8Array(S)
-  const turnCost=(a,b)=>{if(a===8||a===b)return 0;return bendCost+0.5*(Math.min(Math.abs(a-b),8-Math.abs(a-b))-1)}
+  // dirs is ordered E,N,W,S,NE,NW,SW,SE; map it to true 45-degree angular order.
+  const ang=[0,2,4,6,1,3,5,7]
+  const turnCost=(a,b)=>{if(a===8||a===b)return 0;const d=Math.min(Math.abs(ang[a]-ang[b]),8-Math.abs(ang[a]-ang[b]));return d===1?bendCost:Infinity}
   const dirIndex=(dx,dy)=>{for(let n=0;n<8;n++)if(dirs[n][0]===dx&&dirs[n][1]===dy)return n;return 8}
   let pass=0,expanded=0,hitBudget=false
   function pathSearch(tree,goal,id){
@@ -165,7 +168,7 @@ export function routeBoard(input,poses=null,opt={}){
     }
     for(const [k,d] of tree)visit(k,d,-1,0)
     while(q.data.length){
-      if(expanded>=budget){hitBudget=true;return null}
+      if(expanded>=budget*8){hitBudget=true;return null}
       const s=q.pop()
       if(closed[s]===pass)continue
       expanded++;closed[s]=pass
@@ -180,53 +183,11 @@ export function routeBoard(input,poses=null,opt={}){
         const [u,v]=dirs[n],z=k+u+v*w
         if(i+u<0||i+u>=w||j+v<0||j+v>=H||!open(z))continue
         if(n>=4&&(!open(k+u)||!open(k+v*w)))continue
-        visit(z,n,s,g+(n<4?1:Math.SQRT2)+turnCost(dir,n))
+        const tc=turnCost(dir,n);if(tc===Infinity)continue
+        visit(z,n,s,g+(n<4?1:Math.SQRT2)+tc)
       }
       const alt=k<N?k+N:k-N
       if(open(alt)&&(through[b]===id||!noVia[b]))visit(alt,dir,s,g+(through[b]===id?0:viaCost/h))
-    }
-    return null
-  }
-  // Fallback: plain cell A* (no direction state). Dense boards exhaust the
-  // 9-direction state budget quickly; switching to the old cell search keeps
-  // connectivity there while easy boards still get bend-minimised routes.
-  let plain=null,turnOff=false
-  function plainSearch(tree,goal,id){
-    if(!plain){
-      const M=2*N
-      plain={dist:new Float64Array(M),parent:new Int32Array(M),seen:new Uint8Array(M),closed:new Uint8Array(M),pass:0}
-    }
-    const {dist:pd,parent:pp,seen:ps,closed:pc}=plain
-    const q=new Queue(),gx=goal[0]%w,gy=Math.floor(goal[0]%N/w),goalSet=new Set(goal)
-    const open=k=>claim[k]===0||claim[k]===id
-    plain.pass++;if(plain.pass>255){ps.fill(0);pc.fill(0);plain.pass=1}
-    const pass=plain.pass
-    function visit(k,from,g){
-      if(pc[k]===pass||ps[k]===pass&&pd[k]<=g)return
-      ps[k]=pass;pd[k]=g;pp[k]=from
-      const u=Math.abs(k%w-gx),v=Math.abs(Math.floor(k%N/w)-gy)
-      q.push(k,g+Math.max(u,v)+(Math.SQRT2-1)*Math.min(u,v))
-    }
-    for(const k of tree.keys())visit(k,-1,0)
-    while(q.data.length){
-      if(expanded>=budget*4){hitBudget=true;return null}
-      const k=q.pop()
-      if(pc[k]===pass)continue
-      expanded++;pc[k]=pass
-      if(goalSet.has(k)){
-        const nodes=[]
-        for(let t=k;t!==-1;t=pp[t])nodes.push(t)
-        return nodes.reverse()
-      }
-      const i=k%w,j=Math.floor(k%N/w),g=pd[k],b=k%N
-      for(let n=0;n<8;n++){
-        const [u,v]=dirs[n],z=k+u+v*w
-        if(i+u<0||i+u>=w||j+v<0||j+v>=H||!open(z))continue
-        if(n>=4&&(!open(k+u)||!open(k+v*w)))continue
-        visit(z,k,g+(n<4?1:Math.SQRT2))
-      }
-      const alt=k<N?k+N:k-N
-      if(open(alt)&&(through[b]===id||!noVia[b]))visit(alt,k,g+(through[b]===id?0:viaCost/h))
     }
     return null
   }
@@ -248,13 +209,7 @@ export function routeBoard(input,poses=null,opt={}){
       if(critical&&rest.length===pins.length-1){const j=rest.findIndex(p=>p.name===critical.to);if(j>=0)at=j}
       const p=rest.splice(at,1)[0]
       const collision=!tree.size||!p.nodes.length
-      let nodes=collision?null:null,directBudget=false
-      if(!collision&&!turnOff){
-        const before=hitBudget
-        nodes=pathSearch(tree,p.nodes,id)
-        if(!nodes&&hitBudget&&!before){turnOff=true;hitBudget=false}
-      }
-      if(!collision&&!nodes){nodes=plainSearch(tree,p.nodes,id);directBudget=true}
+      const nodes=collision?null:pathSearch(tree,p.nodes,id)
       if(!nodes){
         report.missed++;failed.push({net:name,from:p.from.name,to:p.name,a:p.from.xy,b:p.xy,
           reason:collision?'pad':hitBudget?'budget':'blocked'})
