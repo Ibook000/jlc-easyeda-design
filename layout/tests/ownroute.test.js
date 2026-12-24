@@ -35,6 +35,11 @@ test('方向感知 A* 的拐角代价能减少 USB 板无用转弯且不产生�
   const raw=routeBoard(flat,flat.initial)
   assert.equal(clean.missed,0);assert.deepEqual(clean.issues,[])
   assert.ok(turns(clean)<turns(raw),'默认拐角代价应少于零拐角代价的转弯数')
+  for(const t of clean.tracks)if(!t.stub)for(let i=2;i<t.points.length;i++){
+    const a=t.points[i-2],b=t.points[i-1],c=t.points[i]
+    const ux=b[0]-a[0],uy=b[1]-a[1],vx=c[0]-b[0],vy=c[1]-b[1]
+    assert.ok((ux*vx+uy*vy)/Math.hypot(ux,uy)/Math.hypot(vx,vy)>0.7,'不允许 90° 直角走线')
+  }
   for(const routing of [{bendCost:-1},{bendCost:21}])
     assert.throws(()=>routeBoard(model(read('usb'),{routing}),null),/试布线/)
 })
