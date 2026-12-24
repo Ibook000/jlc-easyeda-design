@@ -16,7 +16,9 @@ test('自研布线输出真实线宽与过孔，几何间距自检为零且可�
     assert.ok(r.tracks.length>0&&r.vias.length>0)
     for(const t of r.tracks){
       assert.ok([1,2].includes(t.layer))
-      assert.equal(t.width,0.2);assert.ok(t.points.length>=2)
+      assert.ok([0.2,0.5].includes(t.width),t.net+' 线宽应按信号/电源规则取值')
+      assert.equal(t.width,/^(GND|AGND|DGND|PGND|VSS|0V)$/i.test(t.net)||/^(VBUS|VDD|VIN|VOUT|3V3|5V)$/i.test(t.net)?0.5:0.2)
+      assert.ok(t.points.length>=2)
       for(let i=1;i<t.points.length;i++)assert.ok(t.points[i][0]!==t.points[i-1][0]||t.points[i][1]!==t.points[i-1][1])
     }
     for(const v of r.vias){assert.equal(v.diameter,0.6);assert.equal(v.drill,0.3);assert.deepEqual(v.layers,[1,2])}
@@ -42,6 +44,11 @@ test('方向感知 A* 的拐角代价能减少 USB 板无用转弯且不产生�
   }
   for(const routing of [{bendCost:-1},{bendCost:21}])
     assert.throws(()=>routeBoard(model(read('usb'),{routing}),null),/试布线/)
+  const wide=routeBoard(model(read('usb'),{routing:{currents:{VBUS:1}}}),m.initial)
+  assert.equal(wide.missed,0);assert.deepEqual(wide.issues,[])
+  assert.equal(wide.widths.VBUS,0.31)
+  assert.equal(wide.tracks.filter(t=>t.net==='VBUS').every(t=>t.width===0.31),true)
+  assert.throws(()=>routeBoard(model(read('usb'),{routing:{currents:{VBUS:-1}}}),null),/电流表/)
 })
 
 test('按网络覆盖线宽并对间距、过孔参数做范围检查',()=>{
@@ -50,7 +57,8 @@ test('按网络覆盖线宽并对间距、过孔参数做范围检查',()=>{
   const r=routeBoard(m,m.initial)
   const wide=r.tracks.filter(t=>t.net==='VBUS')
   assert.ok(wide.length>0&&wide.every(t=>t.width===0.4))
-  assert.ok(r.tracks.filter(t=>t.net!=='VBUS'&&!t.stub).every(t=>t.width===0.2))
+  assert.ok(r.tracks.filter(t=>['USB_DP','USB_DM','SDA','SCL'].includes(t.net)&&!t.stub).every(t=>t.width===0.2))
+  assert.ok(r.tracks.filter(t=>t.net==='GND'&&!t.stub).every(t=>t.width===0.5))
   assert.equal(clearanceAudit(m,m.initial,r,{}).length,0)
   for(const routing of [{viaDiameter:0.3,viaDrill:0.3},{trackWidth:0},{clearance:-1},{widths:{A:0}},{bogus:1}])
     assert.throws(()=>routeBoard(model(b,{routing}),null),/试布线|过孔|线宽/)
