@@ -3,16 +3,18 @@ import {padLayer,check,round,isGround,pinAt} from './model.js'
 
 export function config(r){
   const def={pitch:0.25,padRadius:0.30,viaCost:3,bendCost:6,budget:400000,probes:90,
-    trackWidth:0.2,clearance:0.2,viaDiameter:0.6,viaDrill:0.3,widths:{}}
+    trackWidth:0.2,powerWidth:0.5,copperOz:1,tempRise:10,clearance:0.2,viaDiameter:0.6,viaDrill:0.3,widths:{},currents:{}}
   check(r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).every(k=>Object.hasOwn(def,k)),'试布线配置错误')
   const c={...def,...r}
   for(const [k,lo,hi] of [['pitch',0.05,1],['padRadius',0,1.5],['viaCost',0.1,100],['bendCost',0,20],['budget',1,4000000],['probes',0,250],
-    ['trackWidth',0.05,5],['clearance',0,5],['viaDiameter',0.15,5],['viaDrill',0.05,4]]) 
+    ['trackWidth',0.05,5],['powerWidth',0.05,10],['copperOz',0.5,6],['tempRise',1,100],['clearance',0,5],['viaDiameter',0.15,5],['viaDrill',0.05,4]]) 
     check(Number.isFinite(c[k])&&c[k]>=lo&&c[k]<=hi,'试布线参数不在范围内 '+k)
   check(Number.isInteger(c.budget)&&Number.isInteger(c.probes),'搜索预算必须为整数')
   check(c.viaDrill<c.viaDiameter,'过孔钻孔必须小于外径')
   check(c.widths&&typeof c.widths==='object'&&!Array.isArray(c.widths)&&Object.entries(c.widths).every(([n,w])=>
     typeof n==='string'&&n&&Number.isFinite(w)&&w>=0.05&&w<=10),'网络线宽表无效')
+  check(c.currents&&typeof c.currents==='object'&&!Array.isArray(c.currents)&&Object.entries(c.currents).every(([n,i])=>
+    typeof n==='string'&&n&&Number.isFinite(i)&&i>=0&&i<=100),'网络电流表无效')
   return c
 }
 
