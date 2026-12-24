@@ -1,6 +1,6 @@
 // Own physical router (v1). Two copper layers, real track width / clearance / via geometry.
 // Produces copper primitives ready to be written back through the official CLI.
-import {check,round,isGround,pinAt,padLayer,model} from './model.js'
+import {check,round,isGround,isPower,pinAt,padLayer,model} from './model.js'
 import {config} from './router.js'
 
 const dirs=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]]
@@ -62,8 +62,17 @@ export function routeBoard(input,poses=null,opt={}){
   const a=poses??m.initial
   const cfg=config(m.r.routing)
   const {pitch:h,padRadius,clearance:clr,viaDiameter,viaDrill,viaCost,bendCost,budget,edge}=Object.assign({},cfg,{edge:m.r.edge})
-  const wOf=name=>cfg.widths[name]??cfg.trackWidth
-  const wMax=Math.max(cfg.trackWidth,...Object.values(cfg.widths))
+  // Trace width comes from real requirements: explicit per-net widths first,
+  // then IPC-2221 from routing.currents (A) with copperOz / tempRise, else
+  // power/ground use powerWidth and normal signals use trackWidth.
+  const ipcWidth=I=>I<=0?0:Math.pow(I/(0.048*Math.pow(cfg.tempRise,0.44)),1/0.725)/(cfg.copperOz*1.378)*0.0254
+  const calcWidth=I=>Math.max(cfg.trackWidth,Math.ceil(ipcWidth(I)*100-1e-6)/100)
+  const wOf=name=>{
+    if(cfg.widths[name]!=null)return cfg.widths[name]
+    if(cfg.currents[name]!=null)return calcWidth(cfg.currents[name])
+    return isPower(name)||isGround(name)?Math.max(cfg.trackWidth,cfg.powerWidth):cfg.trackWidth
+  }
+  const wMax=Math.max(cfg.trackWidth,cfg.powerWidth,...Object.values(cfg.widths),...Object.values(cfg.currents).map(calcWidth))
   const [x0,y0,x1,y1]=m.bounds
   const w=Math.floor((x1-x0)/h)+1,H=Math.floor((y1-y0)/h)+1,N=w*H
   check(N<=600000&&m.parts.reduce((s,p)=>s+p.pads.length,0)<=2500,'自研布线规模过大，请增大 routing.pitch 或减少器件')
@@ -254,8 +263,10 @@ export function routeBoard(input,poses=null,opt={}){
   }
   const tracks=runs.filter(r=>r.points.length>1&&r.points.some((q,i)=>i&&dist(q,r.points[i-1])>1e-9))
     .map(r=>{const o={net:r.net,layer:r.layer,width:r.width,points:r.points.map(([x,y])=>[round(x),round(y)])};if(r.stub)o.stub=true;return o})
-  const plan={model:'own-2L',pitch:h,padRadius,clearance:clr,trackWidth:cfg.trackWidth,viaDiameter,viaDrill,
-    widths:{...cfg.widths},links:stats.reduce((s,n)=>s+n.links,0),missed:failed.length,viaCount:vias.length,
+  const usedWidths=Object.fromEntries([...new Set(stats.map(s=>s.name))].map(n=>[n,wOf(n)]))
+  const plan={model:'own-2L',pitch:h,padRadius,clearance:clr,trackWidth:cfg.trackWidth,powerWidth:cfg.powerWidth,
+    copperOz:cfg.copperOz,tempRise:cfg.tempRise,viaDiameter,viaDrill,
+    widths:usedWidths,links:stats.reduce((s,n)=>s+n.links,0),missed:failed.length,viaCount:vias.length,
     mm:round(stats.reduce((s,n)=>s+n.mm,0)),exhausted:failed.some(f=>f.reason==='budget'),expanded,
     stats,tracks,vias,failed}
   // Geometry self-check; a violated plan must never be written to the PCB.
